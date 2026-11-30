@@ -2,12 +2,27 @@
   "name": "sovereign-garden",
   "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "postCreateCommand": "python3 scripts/pythonide_object.py",
-  "forwardPorts": [5000, 9091, 3000],
+  "forwardPorts": [6680, 9091, 3000],
+  "portsAttributes": {
+    "6680": {
+      "label": "FRB WebSocket Bridge",
+      "onAutoForward": "notify"
+    },
+    "9091": {
+      "label": "Prometheus",
+      "onAutoForward": "silent"
+    },
+    "3000": {
+      "label": "Grafana",
+      "onAutoForward": "silent"
+    }
+  },
   "remoteEnv": {
     "GRAFANA_USER": "admin",
     "GRAFANA_PASSWORD": "${localEnv:GRAFANA_PASSWORD}",
-    "FRB_BRIDGE_URL": "http://localhost:5000",
+    "FRB_BRIDGE_URL": "http://localhost:6680",
     "PROMETHEUS_URL": "http://localhost:9091",
-    "GRAFANA_URL": "http://localhost:3000/d/your-dashboard"
+    "GRAFANA_URL": "http://localhost:3000/d/your-dashboard",
+    "ZETA_BOUND": "2.366"
   }
 }
