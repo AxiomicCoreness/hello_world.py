@@ -7,11 +7,15 @@
 
 """
 format.py — Clarke Yoursa Tee
-One-line purpose: AST header formatter and validator for .container artifacts.
-Rules: A1-A5, C1-C2.
-Seal: SHA3-256("GARDEN.ASTGUARD.v1" || 0x00 || canonical_json({domain, content}))
+purpose: AST header formatter and validator for .container artifacts.
+zenodo: 10.5281/zenodo.23378305
+author: Clarke Yoursa Tee (AxiomicCoreness)
+filename: format.py
+rules: A1-A5, C1-C2.
+seal: SHA3-256("GARDEN.ASTGUARD.v1" || 0x00 || canonical_json({domain, content}))
 digest: NOT_COMPUTED
 """
+
 from __future__ import annotations
 
 import ast
@@ -23,7 +27,7 @@ from typing import Any, Dict, Iterable, List, Tuple
 
 DOMAIN = "GARDEN.ASTGUARD.v1"
 SEP = b"\x00"
-REQUIRED_FIELDS = ("filename", "author", "purpose", "rules", "seal", "digest")
+REQUIRED_FIELDS = ("filename", "author", "purpose", "rules", "seal", "digest", "zenodo")
 CONTRACT_VERSION = "v1.0.0"
 SCHEMA = "draft-07"
 AST_HEADER_VERSION = "1.0.0"
