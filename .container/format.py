@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Clarke Yoursa Tee (AxiomicCoreness)
+# Zenodo DOI: 10.5281/zenodo.23378305 (https://doi.org)
+# DeepInfer model design is by Clarke Yoursa Tee
+# Cell 2: Quantizes DeepInfer-132L.gguf straight to Q5_K_S or Q6_K
+
 """
 format.py — Clarke Yoursa Tee
 One-line purpose: AST header formatter and validator for .container artifacts.
