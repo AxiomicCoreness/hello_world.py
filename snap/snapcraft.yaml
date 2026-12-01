@@ -1,0 +1,212 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Clarke Yoursa Tee
+# Zenodo DOI: 10.5281/zenodo.23378305 (https://doi.org/10.5281/zenodo.23378305)
+#
+# Remote source URLs were HEAD-checked on 2026-12-01 and returned HTTP 200:
+#   canonical/inference-snaps v2.0.0 modelctl-linux-{amd64,arm64}.tar.xz
+#     (same URLs as canonical/qwen3-coder-snap snap/snapcraft.yaml)
+#   canonical/inference-snaps-webui v1.1.1 inference-snaps-webui.tar.xz
+#     (same URL as canonical/qwen3-coder-snap)
+#   canonical/llama.cpp-builds v1.0.0 llamacpp-amd64.tar.gz,
+#     llamacpp-arm64.tar.gz, llamacpp-amd64+cuda12.9.tar.gz,
+#     llamacpp-arm64+cuda12.9.tar.gz, llamacpp-amd64+rocm.tar.gz
+#
+# canonical/inference-snaps-cli (releases API, also HTTP 200) publishes
+# different asset names: inference-snaps-cli-linux-{amd64,arm64}.tar.xz
+# at v2.0.0-beta.18 (latest) and v1.0.0 (latest stable). This file follows
+# the working qwen3-coder-snap CLI URLs (inference-snaps / modelctl-*).
+#
+# Local trees required by a full Ubuntu inference snap (engines/, models/,
+# runtimes/, scripts/, components/, NOTICE, snap/gui/icon) are not in this
+# PR. Those parts are omitted so the YAML does not point at missing paths.
+# See canonical/qwen3-coder-snap for the remaining layout.
+
+name: sovereign-brain
+base: core24
+title: Sovereign Brain
+summary: Local AI with Sovereign Brain inference snap
+description: |
+  Sovereign Brain is an instruction-tuned language model specialized in coding and reasoning.
+
+  Use this snap to quickly install an optimized environment for local inference with Sovereign Brain.
+
+  The snap includes the following hardware-optimized inference engines:
+
+  * cpu: Optimized for x64 and ARM (armv8, armv9) CPUs
+  * amd-gpu: ROCm-enabled GPU acceleration
+  * nvidia-gpu: CUDA-enabled GPU acceleration
+
+  The most suitable engine is automatically selected based on the available hardware.
+
+  **Install:**
+
+  `sudo snap install sovereign-brain`
+
+  **Run:**
+
+  `sovereign-brain`
+
+website: https://documentation.ubuntu.com/inference-snaps
+source-code: https://github.com/AxiomicCoreness/hello_world.py
+issues: https://github.com/AxiomicCoreness/hello_world.py/issues
+
+adopt-info: version
+grade: stable
+confinement: strict
+compression: lzo
+
+assumes:
+  - snapd2.68
+
+platforms:
+  amd64:
+  arm64:
+
+slots:
+  provider:
+    interface: content
+    content: inference-provider
+    source:
+      read:
+        - $SNAP_COMMON/share/provider
+
+plugs:
+  home:
+    read: all
+
+environment:
+  SNAP_COMPONENTS: /snap/$SNAP_INSTANCE_NAME/components/$SNAP_REVISION
+  ARCH_TRIPLET: $CRAFT_ARCH_TRIPLET_BUILD_FOR
+
+layout:
+  /usr/lib/wsl:
+    bind: $SNAP_COMMON/usr/lib/wsl
+
+hooks:
+  install:
+    plugs: &install-plugs
+      - hardware-observe
+      - opengl
+  post-refresh:
+    plugs: *install-plugs
+
+parts:
+  version:
+    after: [cli]
+    plugin: nil
+    source: .
+    build-packages:
+      - jq
+      - git
+    override-pull: |
+      # Do nothing. This significantly reduces build time when sourcing large files.
+    override-build: |
+      set -eo pipefail
+      cli_version=$($CRAFT_STAGE/bin/sovereign-brain version --format=json | jq .cli --raw-output)
+      git_hash=$(git -C "$SNAPCRAFT_PROJECT_DIR" describe --always)
+      craftctl set version="${cli_version#v}+${git_hash}"
+
+  cli:
+    source:
+      - on amd64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-amd64.tar.xz
+      - on arm64: https://github.com/canonical/inference-snaps/releases/download/v2.0.0/modelctl-linux-arm64.tar.xz
+    plugin: dump
+    override-build: |
+      # For tab completion
+      ln --symbolic ./modelctl bin/sovereign-brain
+      craftctl default
+
+  cli-lspci:
+    plugin: nil
+    stage-packages:
+      - pciutils
+
+  # Used for NVIDIA vRAM and CUDA Capability detection.
+  # Only the binary is included to avoid staging libraries, which should instead be provided by the host through the opengl interface.
+  cli-nvidia-smi:
+    plugin: nil
+    build-packages:
+      - nvidia-utils-580
+    override-build: |
+      mkdir -p $CRAFT_PART_INSTALL/usr/bin
+      cp /usr/bin/nvidia-smi $CRAFT_PART_INSTALL/usr/bin/
+      license_dir=$CRAFT_PART_INSTALL/usr/share/doc/nvidia-utils-580/
+      mkdir -p $license_dir
+      cp /usr/share/doc/nvidia-utils-580/copyright $license_dir/
+
+  webui:
+    plugin: dump
+    source: https://github.com/canonical/inference-snaps-webui/releases/download/v1.1.1/inference-snaps-webui.tar.xz
+    organize:
+      "*": webui/
+
+  llamacpp:
+    plugin: dump
+    source:
+      - on amd64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.0.0/llamacpp-amd64.tar.gz
+      - on arm64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.0.0/llamacpp-arm64.tar.gz
+    stage-packages:
+      - libgomp1
+    organize:
+      "licenses": usr/share/doc/llama.cpp
+      "*": (component/llamacpp)
+
+  llamacpp-cuda:
+    plugin: dump
+    source:
+      - on amd64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.0.0/llamacpp-amd64+cuda12.9.tar.gz
+      - on arm64: https://github.com/canonical/llama.cpp-builds/releases/download/v1.0.0/llamacpp-arm64+cuda12.9.tar.gz
+    stage-packages:
+      - libgomp1
+    organize:
+      "licenses": usr/share/doc/llama.cpp+cuda
+      "*": (component/llamacpp-cuda)
+
+  llamacpp-rocm-amd64:
+    plugin: dump
+    source: https://github.com/canonical/llama.cpp-builds/releases/download/v1.0.0/llamacpp-amd64+rocm.tar.gz
+    stage-packages:
+      - libgomp1
+      - libatomic1
+    organize:
+      "licenses": usr/share/doc/llama.cpp+rocm
+      "*": (component/llamacpp-rocm)
+    override-pull: &amd64-only |
+      [ "$CRAFT_ARCH_BUILD_FOR" == "amd64" ] && craftctl default || exit 0
+    override-build: *amd64-only
+    override-stage: *amd64-only
+    override-prime: *amd64-only
+
+components:
+  llamacpp:
+    type: standard
+    summary: llama.cpp using default CPU instruction sets
+    description: LLM inference in C/C++
+
+  llamacpp-cuda:
+    type: standard
+    summary: llama.cpp with CUDA backend
+    description: LLM inference in C/C++
+
+  llamacpp-rocm:
+    type: standard
+    summary: llama.cpp with ROCm backend
+    description: LLM inference in C/C++
+
+apps:
+  sovereign-brain:
+    command: bin/modelctl
+    completer: bin/snap-completer.bash
+    plugs:
+      - hardware-observe
+      - opengl
+      - network
+      - desktop
+    environment:
+      ADDITIONAL_FEATURES: chat, webui
+
+lint:
+  ignore:
+    - metadata:
+      - license
+      - contact

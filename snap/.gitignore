@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Clarke Yoursa Tee
+# Zenodo DOI: 10.5281/zenodo.23378305 (https://doi.org/10.5281/zenodo.23378305)
+#
+# Scoped to this directory (snap/.gitignore). Does not affect the repo root.
+
+# Snap build artefacts
+*.snap
+*.comp
+parts/
+prime/
+stage/
+components/
+
+# Model weight files
+*.gguf
+
+# Dev tools
+dev/
+
+# Python virtual environment
+.venv/
