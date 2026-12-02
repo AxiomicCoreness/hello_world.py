@@ -241,10 +241,19 @@ class AppendBeforeMainTests(unittest.TestCase):
 
     def test_appendbeforemain_verify_and_chain(self) -> None:
         import io
+        import os
         from contextlib import redirect_stdout
-        buf = io.StringIO()
-        with redirect_stdout(buf):
-            ok = ssm.appendbeforemain()
+        # A repo-root cwd (CI) may already contain tools/ledger_index.py.
+        # This case covers the no-ledger-file path, so use a clean temp dir.
+        with tempfile.TemporaryDirectory() as tmp:
+            prev = os.getcwd()
+            buf = io.StringIO()
+            try:
+                os.chdir(tmp)
+                with redirect_stdout(buf):
+                    ok = ssm.appendbeforemain()
+            finally:
+                os.chdir(prev)
         self.assertTrue(ok)
         out = buf.getvalue()
         self.assertIn("VERIFY PASS", out)
