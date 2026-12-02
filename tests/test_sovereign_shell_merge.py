@@ -43,6 +43,8 @@ _spec.loader.exec_module(ssm)
 CRAFT_ORIGIN = "storytold/craft-anything"
 AFFINE_ORIGIN = "toeverything/AFFiNE"
 PR209_ORIGIN = "AxiomicCoreness/hello_world.py PR #209"
+MTLS_ORIGIN = "AxiomicCoreness/hello_world.py"
+MTLS_SHA256 = "8e5c2d4437149c25ae4d8803b78dad23f835f794965e57d66e7368ddbeec8abb"
 FORBIDDEN_IMPORTS = frozenset(
     {"console", "ui", "appex", "objc_util", "editor", "subprocess"}
 )
@@ -67,14 +69,14 @@ class VerifyTests(unittest.TestCase):
 
 class OrderingTests(unittest.TestCase):
     def test_count(self) -> None:
-        self.assertEqual(ssm.SCRIPT_COUNT, 30)
-        self.assertEqual(len(ssm.SCRIPTS), 30)
+        self.assertEqual(ssm.SCRIPT_COUNT, 31)
+        self.assertEqual(len(ssm.SCRIPTS), 31)
 
     def test_craft_anything_then_affine_sorted(self) -> None:
         origins = [script.origin for script in ssm.SCRIPTS]
         self.assertEqual(
             origins,
-            [CRAFT_ORIGIN] * 21 + [AFFINE_ORIGIN] * 8 + [PR209_ORIGIN],
+            [CRAFT_ORIGIN] * 21 + [AFFINE_ORIGIN] * 8 + [PR209_ORIGIN] + [MTLS_ORIGIN],
         )
         craft = [script for script in ssm.SCRIPTS if script.origin == CRAFT_ORIGIN]
         affine = [script for script in ssm.SCRIPTS if script.origin == AFFINE_ORIGIN]
@@ -96,7 +98,7 @@ class OrderingTests(unittest.TestCase):
 
     def test_list_scripts_rows(self) -> None:
         rows = ssm.list_scripts()
-        self.assertEqual(len(rows), 30)
+        self.assertEqual(len(rows), 31)
         first = rows[0].split()
         self.assertEqual(first[0], "0")
         self.assertEqual(first[1], CRAFT_ORIGIN)
@@ -120,7 +122,7 @@ class ExtractTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             first = ssm.extract(root)
-            self.assertEqual(len(first), 30)
+            self.assertEqual(len(first), 31)
             env = root / "packaging" / "env.sh"
             build = root / ".devcontainer" / "build.sh"
             self.assertTrue(env.is_file())
@@ -130,11 +132,14 @@ class ExtractTests(unittest.TestCase):
             smoke = root / "snap" / "tests" / "smoke-test.sh"
             self.assertTrue(smoke.is_file())
             self.assertEqual(smoke.read_text(encoding="utf-8"), ssm.SCRIPTS[29].text)
+            reach = root / ".container" / "mtls_reach.sh"
+            self.assertTrue(reach.is_file())
+            self.assertEqual(reach.read_text(encoding="utf-8"), ssm.SCRIPTS[30].text)
             original_env = env.read_bytes()
             env_mtime = env.stat().st_mtime_ns
 
             second = ssm.extract(root)
-            self.assertEqual(len(second), 30)
+            self.assertEqual(len(second), 31)
             env_v2 = root / "packaging" / "env-v2.sh"
             build_v2 = root / ".devcontainer" / "build-v2.sh"
             self.assertTrue(env_v2.is_file())
@@ -155,6 +160,31 @@ class ExtractTests(unittest.TestCase):
             self.assertIn(str(env_v3), written_third)
             self.assertNotIn(str(env), written_third)
             self.assertNotIn(str(env_v2), written_third)
+
+
+
+class Entry30Tests(unittest.TestCase):
+    def test_len_is_31(self) -> None:
+        self.assertEqual(len(ssm.SCRIPTS), 31)
+        self.assertEqual(ssm.SCRIPT_COUNT, 31)
+        self.assertEqual(len(ssm.list_scripts()), 31)
+
+    def test_entry_30_sha_verify(self) -> None:
+        entry = ssm.get_script(30)
+        self.assertIs(entry, ssm.SCRIPTS[30])
+        self.assertEqual(entry.origin, MTLS_ORIGIN)
+        self.assertEqual(entry.path, ".container/mtls_reach.sh")
+        self.assertEqual(entry.sha256, MTLS_SHA256)
+        self.assertEqual(ssm.script_digest(entry.text), MTLS_SHA256)
+        self.assertEqual(entry.sha256, ssm.script_digest(entry.text))
+        self.assertEqual(entry.line_count, 487)
+        self.assertTrue(entry.text.startswith("#!/bin/bash\n"))
+        # Entries 0-29 remain the PR #209 smoke-test at the previous tail.
+        self.assertEqual(ssm.SCRIPTS[29].path, "snap/tests/smoke-test.sh")
+        self.assertEqual(
+            ssm.SCRIPTS[29].sha256,
+            "0efb9d1dab9567b56cce10d51cbd51625e77bc40a47524777063c03db5e7edb2",
+        )
 
 
 class ImportGuardTests(unittest.TestCase):
