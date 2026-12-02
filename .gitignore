@@ -183,3 +183,10 @@ sovereign-irc-bridge/data/
 
 # paper_mcp filesystem canvas store (local; not a ledger)
 .paper_canvases/
+
+# liveness status sidecars
+*.status
+sovereign-status/
+# model artifacts
+*.gguf
+*.npz
