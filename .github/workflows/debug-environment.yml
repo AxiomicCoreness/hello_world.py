@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
+# Zenodo DOI: 10.5281/zenodo.23378305 (https://doi.org/10.5281/zenodo.23378305)
+# Design by Clarke Yoursa Tee — AxiomicCoreness diagnostic workflow (read-only)
 
 name: debug-environment
 
@@ -116,8 +118,8 @@ jobs:
             echo "| Field | Value |"
             echo "|-------|-------|"
             echo "| runner.os | ${{ runner.os }} |"
-            echo "| github.ref | \`${{ github.ref }}\` |"
-            echo "| github.sha | \`${{ github.sha }}\` |"
+            echo "| github.ref | `${{ github.ref }}` |"
+            echo "| github.sha | `${{ github.sha }}` |"
             echo "| github.event_name | ${{ github.event_name }} |"
             echo "| hash_algo | ${HASH_ALGO} |"
             echo "| ledger_policy | NO_LEDGER_WRITE |"
