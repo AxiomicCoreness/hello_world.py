@@ -84,6 +84,7 @@ jobs:
             -configuration Debug \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build/dd \
+            IPHONEOS_DEPLOYMENT_TARGET=16.4 \
             CODE_SIGNING_ALLOWED=NO \
             build
       - name: check the llama framework is embedded
