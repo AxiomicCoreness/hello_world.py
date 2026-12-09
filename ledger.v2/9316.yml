@@ -8,7 +8,7 @@ commander: Clarke Yoursa Tee
 sign_off: Clarke Yoursa Tee
 open_ended: true
 even_index: true
-prev_hash: <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9315>
+prev_hash: 0d51408ed3d4a2e091d7e53257224f0d2cc44fac942201f0e9c2f8a536d1bd57
 witness_chain: 9315 -> 9316
 attribution:
   author: Clarke Yoursa Tee
@@ -25,7 +25,7 @@ payload:
     workload: 0.0
 chain:
   prev_entry: 9315
-  prev_hash: <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9315>
+  prev_hash: 0d51408ed3d4a2e091d7e53257224f0d2cc44fac942201f0e9c2f8a536d1bd57
   prev_hash_source: ledger.v2/9315.yml declared digest (terminal_hex / seal tail)
   witness_chain: 9315 -> 9316
 seal_preimage_rule: 'Regime B (verify_ledger.py event_hash / ledger_seal.py): SHA3-256(GARDEN.EVENT.v1.LEDGER || 0x00 || <entry_index>|<event>|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462), ASCII payload; body is committed by ledger.chain.jsonl'
