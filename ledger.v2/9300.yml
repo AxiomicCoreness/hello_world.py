@@ -54,7 +54,7 @@ reseal_override:
   reason: Argo CI hard gate (verify_ledger.py --mode hard, entry_index >= 9286) failed on 9297-9304
   regime: B(event)
   prior_declared_seal: ba33cc9b7c4ddac055355aa5ef3b6f7ac9ac25a73e411224ef77055d39ec2667
-  prior_prev_hash: 7a0991005f99dc2e7ddb7985ac126cf95306cc3e145df79c6c7803abd3ddf121
+  prior_prev_hash: 3bfa83fd6c42450b37abf1ada158cb330b6bfd74e845e9cb8fa94a5cc6fac814
   payload_changed: false
 math_origin: |
   Event hash domain GARDEN.EVENT.v1.LEDGER || 0x00 ||
