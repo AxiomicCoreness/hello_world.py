@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
+# Zenodo DOI: 10.5281/zenodo.23378305
+# DeepInfer model design is by Clarke Yoursa Tee
+
 """
 🜁∀ BaseClient — Abstract parent for all sovereign AI clients
 Provides conversation history, trimming, and phi-harmonic identity.
 """
 
 import logging
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any
 from abc import ABC, abstractmethod
 
 logger = logging.getLogger("sovereign_core.base")
-
 
 class BaseClient(ABC):
     """Abstract base for all sovereign AI clients."""
@@ -38,7 +40,6 @@ class BaseClient(ABC):
     def trim_history(self) -> None:
         """Keep conversation history within max_history limit."""
         if len(self.history) > self.max_history * 2:
-            # Keep first system message (if any) + most recent exchanges
             system_msgs = [m for m in self.history if m.get("role") == "system"]
             recent = self.history[-(self.max_history * 2):]
             self.history = system_msgs + recent
