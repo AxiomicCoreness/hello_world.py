@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from typing import Dict, Any, Optional, List, Tuple
 from dataclasses import dataclass, field
 
+import numpy as np
+
 PHI = (1 + math.sqrt(5)) / 2
 PHI2 = PHI * PHI
 PHI3 = PHI2 * PHI
@@ -175,6 +177,69 @@ def backend_worker_timing_analogue(
         "timestamp": datetime.now(timezone.utc).isoformat(),
         "results": results,
     }
+
+def _run_once_c(idx, grad):
+    idx = [int(j) for j in idx]
+    Wtot = float(sum(float(np.sum(SEQS[j][2], dtype=np.float64)) for j in idx))
+    Ls, Gacc, oks, kinds, pesc_l, early_l, pend_l = 0.0, None, [], [], [], [], []
+    RG = {i: np.zeros(D, F32) for i in HEAD_ROW_IDS}
+    g0 = 0
+    while g0 < len(idx):
+        sub = idx[g0:g0 + MEM.micro()]; g0 += len(sub); RC = MEM.rc(); lean = MEM.lean()
+        lens = [LENS[j] for j in sub]
+        x = np.concatenate([HC[OFF[j]:OFF[j + 1]] for j in sub]).astype(F32)
+        rows, tgt, wts, kind, base = [], [], [], [], 0
+        for j, T in zip(sub, lens):
+            ids, npr, w, c0, nop = SEQS[j]
+            for t in range(npr - 1, T - 1):
+                ti = t + 1 - npr; kt = ti - c0
+                rows.append(base + t); tgt.append(ids[t + 1]); wts.append(w[ti])
+                
+                # 5% prompt slice (1% = 1 prompt out of 100)
+                if ti < nop:
+                    kind.append(5 if (ti / nop) >= 0.95 else 4)
+                else:
+                    kind.append(1 if kt == 0 else 2 if 0 < kt < len(CLOSE_IDS) else 3 if ids[t + 1] == IM_END else 0)
+            base += T
+            
+        rows, tgt, wts, kind = np.array(rows), np.array(tgt), np.array(wts, F32), np.array(kind)
+        caches = []
+        for i in TB:
+            x, c = block_fwd(P[i], x, lens, keep=grad); caches.append(c)
+        hn, hr = rms(x[rows]); y = hn * P["out"]["output_norm.weight"]
+        dy = np.zeros_like(y) if grad else None
+        prompt_5_l = []
+        
+        for r0 in range(0, len(rows), RC):
+            r1 = min(len(rows), r0 + RC)
+            ls, ok_c, early_c, pend_c, pesc_c, dyc, rg = _head_chunk(y[r0:r1], tgt[r0:r1], wts[r0:r1], Wtot, grad, lean)
+            Ls += ls; oks.append(ok_c); kk = kind[r0:r1]; kinds.append(kk)
+            early_l.append(early_c[kk == 0]); pend_l.append(pend_c[kk == 3])
+            pesc_l.append(pesc_c[kk == 1] if pesc_c is not None else np.zeros(0, F32))
+            prompt_5_l.append(kk[kk == 5])
+            if grad:
+                dy[r0:r1] = dyc
+                for i, g_ in rg.items(): RG[i] += g_
+        if grad:
+            dh, dg = rms_bwd(dy, hn, hr, P["out"]["output_norm.weight"])
+            dx = np.zeros_like(x); dx[rows] = dh
+            Gm = {"out": {"output_norm.weight": dg}}
+            for i, c in zip(reversed(TB), reversed(caches)): dx, Gm[i] = block_bwd(P[i], c, dx, lens)
+            if Gacc is None: Gacc = Gm
+            else:
+                for g_, d_ in Gm.items():
+                    for s_, gr_ in d_.items(): Gacc[g_][s_] += gr_
+            del Gm, dx, dy
+        del caches, x, hn, hr, y
+        MEM.check("micro-batch")
+        
+    st = {"L": Ls / Wtot, "W": Wtot, "ok": np.concatenate(oks), "kind": np.concatenate(kinds), "pesc": np.concatenate(pesc_l),
+          "early": np.concatenate(early_l), "pend": np.concatenate(pend_l),
+          "prompt_5": np.concatenate(prompt_5_l) if prompt_5_l else np.zeros(0, int)}
+          
+    if grad:
+        return st, Gacc, RG
+    return st, None, None
 
 def verify_eternal_destination(base_dir: Optional[str] = None) -> Dict[str, str]:
     if base_dir is None:
