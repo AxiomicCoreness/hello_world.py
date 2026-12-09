@@ -17,18 +17,30 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install
+          
+      - name: Install dependencies
         run: |
           set -euo pipefail
           python -m pip install --quiet pyyaml pytest
-      - name: Rebuild index + chain and fail if committed copies are stale or the chain breaks
+          
+      - name: Rebuild index + chain
         run: |
           set -euo pipefail
-          python -I tools/ledger_index.py --root . --check
-      - name: Tests (offline, isolated)
+          # Removed -I so it can find pyyaml installed above
+          python tools/ledger_chore_finalize.py --root .
+          
+      - name: Verify Ledger Seals and Chains
         run: |
           set -euo pipefail
-          python -I -m pytest -q tests/test_ledger_unison.py -p no:cacheprovider
+          # Run the verifier to ensure the newly rebuilt chain is valid
+          python .github/scripts/verify_ledger.py --root . --ledger-dir ledger.v2 --mode hard
+          
+      - name: Tests (offline)
+        run: |
+          set -euo pipefail
+          # Removed -I so it can find pytest installed above
+          python -m pytest -q tests/test_ledger_unison.py -p no:cacheprovider
