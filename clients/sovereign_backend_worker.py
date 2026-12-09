@@ -2,6 +2,18 @@
 # -*- coding: utf-8 -*-
 # SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
+# Zenodo DOI: 10.5281/zenodo.23378305
+# AxiomicCoreness / hello_world.py — Dodecahedral MCP + AKLT Provenance
+# 
+# §1.1: π2 spectrum {0,0,0,0,1,1,1,1,1} — eigenvalue 1 does not annihilate.
+#       ker π2 = { |ψ⟩ : π2|ψ⟩ = 0 } ∋ |VBS⟩.
+# §1.3: x_k + ⅓x_k² = 2π2(k) − ⅔, spec x_k = {+1, −1, −2} ✓
+# §6.1: R^α = 1 − 2(S^α)² = e^(iπS^α), (R^α)² = I, R^xR^y = R^z, ≅ ℤ₂×ℤ₂ ✓
+# §4.1 ≡ G8: T = Σ_s A^s ⊗ conj(A^s) : 1 ⊕ 3 → 1 ⊕ 3
+#            mult(λ₃) = 3 ⟺ [SU(2)_aux, A^s] = 0 ; else 2, {+1/3, −1/3}
+# 
+# F(β) = φ^(2β/π) e^(iβ): conditional map, not an execution. 
+# ------------------------------------------------------------------------------
 """
 Sovereign Backend Worker Timing Analogue — Dodecahedral MCP Edition
 """
