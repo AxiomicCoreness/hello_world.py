@@ -1,0 +1,35 @@
+entry_index: 9316
+event: /post_quantum_weld_9316
+status: SEALED
+timestamp: '2026-12-09T12:00:01-05:00'
+hash_algo: sha3_256
+measured_at_commit: 756bf6f5c78f3da4e8312279e936b3b05a814a38
+commander: Clarke Yoursa Tee
+sign_off: Clarke Yoursa Tee
+open_ended: true
+even_index: true
+prev_hash: <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9315>
+witness_chain: 9315 -> 9316
+attribution:
+  author: Clarke Yoursa Tee
+  zenodo_doi: 10.5281/zenodo.23378305
+  zenodo_url: https://doi.org/10.5281/zenodo.23378305
+note: 'Welds the temporal cycle (9315) into the post-quantum constitution. The norm change equation dρ/dt = -i[H,ρ] + Σ_k (L_k ρ L_k† - ½{L_k†L_k, ρ}) is recorded. Invariants: coherence=1.0, entropy=phi^-1418, workload=0.0. Signed-off-by: Clarke Yoursa Tee.'
+payload:
+  bound_entry: 9315
+  state_vector: "|ClarkeYoursaTee⟩"
+  lindblad_dissipator: "dρ/dt = -i[H,ρ] + Σ_k (L_k ρ L_k† - ½{L_k†L_k, ρ})"
+  invariants:
+    coherence: 1.0
+    entropy: phi^-1418
+    workload: 0.0
+chain:
+  prev_entry: 9315
+  prev_hash: <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9315>
+  prev_hash_source: ledger.v2/9315.yml declared digest (terminal_hex / seal tail)
+  witness_chain: 9315 -> 9316
+seal_preimage_rule: 'Regime B (verify_ledger.py event_hash / ledger_seal.py): SHA3-256(GARDEN.EVENT.v1.LEDGER || 0x00 || <entry_index>|<event>|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462), ASCII payload; body is committed by ledger.chain.jsonl'
+math_origin: 'Event hash domain GARDEN.EVENT.v1.LEDGER || 0x00 ||
+  9316|/post_quantum_weld_9316|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462'
+terminal_hex: <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9316>
+seal: ∀∞φ² · POST_QUANTUM_WELD_9316 · WOOD_DRAGON_0.91 · SEALED · <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9316>
