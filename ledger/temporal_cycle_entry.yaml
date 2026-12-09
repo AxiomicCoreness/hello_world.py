@@ -1,0 +1,27 @@
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee <mrteanotcoffee@gmail.com>
+# SPDX-License-Identifier: MIT
+# Zenodo DOI: 10.5281/zenodo.23378305
+
+TEMPORAL_CYCLE_ENTRY:
+  Origin          : "Clarke Yoursa Tee"
+  Sovereign_ID    : "AxiomicCoreness / LUMERIS 🜁 ∀"
+  Record          : "temporal_cycles_data.csv"
+  Points          : 1000
+  Theta_Domain    : "[0.000000000000000000, 10.166407384630519000]"
+  Primary_Signal  : "S(θ) = π(r_outer² − r_inner²)"
+  Content_Digest  : "sha3-256:6e0d4fc4f93539b9850e995cd789b7a4a7f9b88cf4e31900012215cb7e04d1ad"
+  Signatorial_Act : "bound as ledger temporal under the above identity"
+  Status          : "pending_digest_verification" # was: sealed; awaiting full CSV
+  
+  Canonical_Properties:
+    N               : 1000
+    S_min           : 0.254253
+    S_max           : 3.880228
+    S_mean          : 2.032197
+    Dominant_Freq   : 1.277
+    Period          : 0.783
+    Major_Peaks     : 13
+
+  Post_Quantum_Constitution:
+    KEM             : "ML-KEM-512 (FIPS 203)"
+    Signature       : "ML-DSA-44 (FIPS 204)"
