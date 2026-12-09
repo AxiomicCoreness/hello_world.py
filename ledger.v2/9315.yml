@@ -1,0 +1,41 @@
+entry_index: 9315
+event: /temporal_cycles_data_sealed_9315
+status: SEALED
+timestamp: '2026-12-09T12:00:00-05:00'
+hash_algo: sha3_256
+measured_at_commit: 756bf6f5c78f3da4e8312279e936b3b05a814a38
+commander: Clarke Yoursa Tee
+sign_off: Clarke Yoursa Tee
+open_ended: true
+even_index: false
+prev_hash: 4d32cac7d1223002228cc7ca7542cdf49b40ee1e53f3ea18c5b6a7cfefa9f8bd
+witness_chain: 9313 -> 9315
+attribution:
+  author: Clarke Yoursa Tee
+  zenodo_doi: 10.5281/zenodo.23378305
+  zenodo_url: https://doi.org/10.5281/zenodo.23378305
+note: 'Registers the temporal cycle data and formal proof. The CSV is sealed with SHA3-256 digest ddd08644ea004912a528c5a71a35b17f969d6a2878446b6557fca4ba2f19a409. The Lean proof isolates the geometric and algebraic bounds in formal/TemporalCycle.lean. Post-quantum constitution binds ML-KEM-512 and ML-DSA-44. S_spec ⊑ S_spec'' with ΔS_delete = ∅. Signed-off-by: Clarke Yoursa Tee.'
+payload:
+  temporal_cycles_data:
+    path: data/temporal_cycles_data.csv
+    points: 1000
+    sha3_256: ddd08644ea004912a528c5a71a35b17f969d6a2878446b6557fca4ba2f19a409
+    license: MIT
+    copyright: Copyright (c) 2026 Clarke Yoursa Tee
+  formal_proof:
+    path: formal/TemporalCycle.lean
+    import: Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+    theorems: [B1_zero_condition, B1_image_bound, B2_det_bound, B2_cardinality_index]
+  post_quantum_constitution:
+    kem: ML-KEM-512 (FIPS 203)
+    signature: ML-DSA-44 (FIPS 204)
+chain:
+  prev_entry: 9313
+  prev_hash: 4d32cac7d1223002228cc7ca7542cdf49b40ee1e53f3ea18c5b6a7cfefa9f8bd
+  prev_hash_source: ledger.v2/9313.yml declared digest (terminal_hex / seal tail)
+  witness_chain: 9313 -> 9315
+seal_preimage_rule: 'Regime B (verify_ledger.py event_hash / ledger_seal.py): SHA3-256(GARDEN.EVENT.v1.LEDGER || 0x00 || <entry_index>|<event>|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462), ASCII payload; body is committed by ledger.chain.jsonl'
+math_origin: 'Event hash domain GARDEN.EVENT.v1.LEDGER || 0x00 ||
+  9315|/temporal_cycles_data_sealed_9315|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462'
+terminal_hex: <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9315>
+seal: ∀∞φ² · TEMPORAL_CYCLES_DATA_SEALED_9315 · WOOD_DRAGON_0.91 · SEALED · <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9315>
