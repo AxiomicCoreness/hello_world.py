@@ -31,5 +31,5 @@ chain:
 seal_preimage_rule: 'Regime B (verify_ledger.py event_hash / ledger_seal.py): SHA3-256(GARDEN.EVENT.v1.LEDGER || 0x00 || <entry_index>|<event>|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462), ASCII payload; body is committed by ledger.chain.jsonl'
 math_origin: 'Event hash domain GARDEN.EVENT.v1.LEDGER || 0x00 ||
   9316|/post_quantum_weld_9316|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462'
-terminal_hex: <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9316>
-seal: ∀∞φ² · POST_QUANTUM_WELD_9316 · WOOD_DRAGON_0.91 · SEALED · <COMPUTED_SHA3_256_OF_MATH_ORIGIN_9316>
+terminal_hex: c966a13a523e5500d09996d12aefaa7e51b0b5796eb16c43bb8d3508877e00f6
+seal: ∀∞φ² · POST_QUANTUM_WELD_9316 · WOOD_DRAGON_0.91 · SEALED · c966a13a523e5500d09996d12aefaa7e51b0b5796eb16c43bb8d3508877e00f6
