@@ -9,9 +9,9 @@ TEMPORAL_CYCLE_ENTRY:
   Points          : 1000
   Theta_Domain    : "[0.000000000000000000, 10.166407384630519000]"
   Primary_Signal  : "S(θ) = π(r_outer² − r_inner²)"
-  Content_Digest  : "sha3-256:6e0d4fc4f93539b9850e995cd789b7a4a7f9b88cf4e31900012215cb7e04d1ad"
+  Content_Digest  : "sha3-256:ddd08644ea004912a528c5a71a35b17f969d6a2878446b6557fca4ba2f19a409"
   Signatorial_Act : "bound as ledger temporal under the above identity"
-  Status          : "pending_digest_verification" # was: sealed; awaiting full CSV
+  Status          : "sealed"
   
   Canonical_Properties:
     N               : 1000
