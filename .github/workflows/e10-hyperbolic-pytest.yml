@@ -1,5 +1,7 @@
 # SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
+# Zenodo DOI: 10.5281/zenodo.23378305
+# AxiomicCoreness / hello_world.py — E10 Hyperbolic Pytest Workflow
 
 name: E10 Hyperbolic Pytest
 
@@ -248,7 +250,6 @@ jobs:
         with:
           commit_message: "chore: seal E10 hyperbolic entry 8974 (sha3_256)"
           file_pattern: ledger/8974.yaml ledger_index.jsonl ledger.chain.jsonl
-
       # ────────────────────────────────────────────────────────────
       # 6. SUMMARY
       # ────────────────────────────────────────────────────────────
