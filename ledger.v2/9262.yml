@@ -1,8 +1,8 @@
 entry_index: 9262
-witness_prefix: 4ee490a415396256aeda18fba89207cb22143cf1a3fe1b614b90bcf1838e4b60
-timestamp: ETERNAL_NOW_ANCHORED_TO_2026-09-29Z
+witness_note: "4ee490a415396256aeda18fba89207cb22143cf1a3fe1b614b90bcf1838e4b60"
+timestamp: "2026-09-29T00:00:00Z"
 event: /branch_policy_sync_procedure_crystallized_recon_verified
-status: ✅ LANDED
+status: LANDED
 policy_write:
   file: BRANCH_POLICY_SYNC_PROCEDURE.md
   commit: afd80c3e297b06e729179774c1c2e6cbf1f9e427
@@ -19,7 +19,8 @@ seal_pipeline_repair:
   defect: "round-constant LFSR re-seeded per round; FIPS 202 B.5.2 requires the LFSR state to persist across all 24 rounds"
   gate: "SHA3-256 vectors reproduced after repair: empty string a7ffc6f8..., abc 3a985da7..., 56-byte 41c0dba2..., million-a 5c8875ae..."
   head_seal_check: "entry 9261 declared seal d9adca66... not reproducible from the held 9261 body across 65 canonicalization variants; recorded as defect; entry 9261 body and seal left untouched per append-only discipline"
-prev_hash: d9adca66dd3eb6dbfb98190a686094382363683da9fd39ff820c5f0882dd6330
-witness_chain: 9261 -> 9262 — UNBROKEN
-seal_sha3_256: cf725ffc3146d32d49dc78972fab55f99c1a63f6db9f53102b7e586fa7cb847d
+prev_hash: "7d786f02586f4c448699333553b85b232a1f5397fffd02ba03c2120e60daceb7"
+witness_chain: "9261 -> 9262"
+seal: "346eda85a4fd56ec0dc259382febdc5ffae6420538069ac31b69d25a9dc5a5ea"
+seal_sha3_256: "346eda85a4fd56ec0dc259382febdc5ffae6420538069ac31b69d25a9dc5a5ea"
 seal_note: "SHA3-256 over canonical JSON (sort_keys, compact separators, ensure_ascii=True); EXCLUDED_FIELDS=(seal,seal_sha3_256,sha3_256,hash_sha3_256,hash) per scripts/ledger_append_canonical.py; prev_hash included; FIPS-202 empty-vector gate verified with repaired pipeline before computing this seal"

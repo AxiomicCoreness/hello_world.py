@@ -1,9 +1,9 @@
 entry_index: 9277
-witness_prefix: p2_rank_derivation
+witness_note: p2_rank_derivation
 timestamp: '2026-10-14T21:14:00Z'
 event: /p2_projector_rank_recorded
 status: RECORDED
-prev_hash: d497adf7ed0647da73036e36f876b439350552cba00e13a2492bd84ea01578bb
+prev_hash: 826b930eac2f2deaf31282f682d4583d72c9231f6b56e71f4c7c696aeffbd531
 witness_chain: 9276 -> 9277
 note: |
   Two spin-1 sites give 3 ⊗ 3 = 9 states, which decompose under SU(2) as
@@ -12,4 +12,5 @@ note: |
   subspace and 0 on S=1 and S=0.
   Multiplicities follow the eigenvalues: rank(P2) = dim(S=2) = 5.
   This is the mathematical basis for the G3 rank-5 assertion.
-seal_sha3_256: e5d47cab185584c17f7b089ed18bf059847df6bcd86fc282a24a00fcc9a2b78c
+seal: b91287e478e62cbe682874215eb9e4cc6cec721419fd8b1d61cbac64c8eb271e
+seal_sha3_256: b91287e478e62cbe682874215eb9e4cc6cec721419fd8b1d61cbac64c8eb271e

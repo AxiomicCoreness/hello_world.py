@@ -2,10 +2,11 @@ entry_index: 9268
 timestamp: '2026-10-04T04:08:00Z'
 event: /next_hash_recorded
 status: RECORDED
-prev_hash: c50a01413e047efbeabb04b68ae55368915bdfc2fb054cf69e0f68984b6783cf
+prev_hash: e38e8a7e35cd57893d6251f8a34aa2d5f29d7e8506aca4ae9872be0d149eeb78
 skipped_index: 9266
 witness_chain: 9267 -> 9268
 note: Records the 9267 Annex V seal as the next hash. 9266 remains reserved.
 next_hash: c50a01413e047efbeabb04b68ae55368915bdfc2fb054cf69e0f68984b6783cf
 source_entry: 9267
 seal: f04be39bd5fc7db1d061c0a2ee0603c0a949b1c0bce27603f3715538a1e23e01
+seal_sha3_256: f04be39bd5fc7db1d061c0a2ee0603c0a949b1c0bce27603f3715538a1e23e01

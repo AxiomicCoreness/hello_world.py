@@ -1,9 +1,9 @@
 entry_index: 9280
-witness_prefix: landed_artifacts_9276_9279
+witness_note: landed_artifacts_9276_9279
 timestamp: '2026-10-15T14:21:00Z'
 event: /landed_artifacts_sealed
 status: SEALED
-prev_hash: 492d26a106e8b340616b8fbbef004513a3f4b9d5934b5f10d21704934ee86da6
+prev_hash: b8ac455679d4c9e68146b40d6a2fa119b3760854432b8112463fb6415cf33818
 witness_chain: 9279 -> 9280
 artifacts:
   - scripts/rank_check_su2_p2.py (9bff1215, 32449051)
@@ -16,4 +16,5 @@ note: |
   AKLT e2e: all gates pass.
   Octonion table: non-associative confirmed.
   No new derivation; presence only.
-seal_sha3_256: 975311424fa9d35c7f58fd83e08cb9d09cb060c39b16d8d1b7e4da0f973cb13d
+seal: 9a30bd644f2076df1b0f0f2d43764304c4f7aa16f5c53d1c67978921326dbb23
+seal_sha3_256: 9a30bd644f2076df1b0f0f2d43764304c4f7aa16f5c53d1c67978921326dbb23

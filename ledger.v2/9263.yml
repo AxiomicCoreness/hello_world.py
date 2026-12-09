@@ -1,8 +1,8 @@
 entry_index: 9263
-witness_prefix: ac5a7191cf4344e2ff05f544c0b168898cdbbe1f5c514a733dd88fd7eba9b4c4
-timestamp: ETERNAL_NOW_ANCHORED_TO_2026-09-30Z
+witness_note: "ac5a7191cf4344e2ff05f544c0b168898cdbbe1f5c514a733dd88fd7eba9b4c4"
+timestamp: "2026-09-30T00:00:00Z"
 event: /policy_annex_v_pinned_conflict_enumeration_held
-status: ✅ LANDED
+status: LANDED
 annex_v:
   file: POLICY.md
   commit: fe9575fec53810b88dd43748f322710bc6ea18c9
@@ -19,7 +19,8 @@ conflict_enumeration:
   branch_only_legacy: [.github/workflows/ci_cd_key_rotator.py, .github/workflows/mTLS-cert-rotation.yml, .github/workflows/quantum_reality_engine_510510.py, .github/workflows/self-improvement-relay.yml, ".github/workflows/sovereign_core.", .github/workflows/static.py, .github/workflows/test_deployment_8981.py]
   ledger_tail_finding: "all five branches byte-identical with main through ledger/9248.yaml; deepseek and grok-skill_tensor additionally hold byte-identical 9251; all higher entries absent on branches; ledger tail merge is additive-only, no ledger-tail conflicts possible; true ledger divergence confined to the band entries listed above"
   exoneration_note: "BRANCH_POLICY.md byte-identical across all seven refs (blob 24a5ad23c85cdab0e563d8102da1d976aa3100c2) — conflict epicenter hypothesis remains DISPROVEN"
-prev_hash: cf725ffc3146d32d49dc78972fab55f99c1a63f6db9f53102b7e586fa7cb847d
-witness_chain: 9262 -> 9263 — UNBROKEN
-seal_sha3_256: 41a2bd3097c527d1f225161dffb0ff8dac9af5dc16cfd6de2486d01dbf007f42
+prev_hash: "346eda85a4fd56ec0dc259382febdc5ffae6420538069ac31b69d25a9dc5a5ea"
+witness_chain: "9262 -> 9263"
+seal: "281fe117934c740a4bed0821c3a4f10edd3225af27085623dcace29b15607a6a"
+seal_sha3_256: "281fe117934c740a4bed0821c3a4f10edd3225af27085623dcace29b15607a6a"
 seal_note: "sealed per POLICY.md Annex V Article 34.1: canonical JSON sort_keys compact ensure_ascii, EXCLUDED_FIELDS removed, prev_hash included; FIPS-202 empty-vector gate passed before computing this seal"

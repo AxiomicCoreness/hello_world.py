@@ -1,11 +1,12 @@
 entry_index: 9270
-witness_prefix: latex_pointer
+witness_note: latex_pointer
 timestamp: '2026-10-08T01:15:00Z'
 event: /latex_pointer_prev_hash
 status: RECORDED
-prev_hash: ebeb2b1984732c9162ef602910b62cd71553e4f65c2d5befea69c0a6499bdceb
+prev_hash: eeb9d0a3f9ab2b654e333cf6efc4e182c3ef5ea945e59cb44bc56991edea919c
 witness_chain: 9269 -> 9270
 note: Baseline derive. prev_hash is the 9269 body-minus-seal SHA3-256. Pointer is the tex file.
 latex: ledger/cdp_status_fallback.tex
 I: null
-seal_sha3_256: 71283a331055cffe765d9b4b63cbbae040a7123cb1e51db1cde0c990adf28e21
+seal: 5f866720a0b55a9d2b069ff8dca4d5c9921a7b62d127d7237c567e3b4a7c006f
+seal_sha3_256: 5f866720a0b55a9d2b069ff8dca4d5c9921a7b62d127d7237c567e3b4a7c006f

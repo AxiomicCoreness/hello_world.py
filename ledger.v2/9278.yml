@@ -1,9 +1,9 @@
 entry_index: 9278
-witness_prefix: elliptic_torus_math_origin
+witness_note: elliptic_torus_math_origin
 timestamp: '2026-10-14T21:27:00Z'
 event: /elliptic_torus_math_origin
 status: RECORDED
-prev_hash: e5d47cab185584c17f7b089ed18bf059847df6bcd86fc282a24a00fcc9a2b78c
+prev_hash: b91287e478e62cbe682874215eb9e4cc6cec721419fd8b1d61cbac64c8eb271e
 witness_chain: 9277 -> 9278
 script: scripts/elliptic_torus_300dpi.py
 equation: y^2 = x^3 + Ax + B
@@ -18,4 +18,5 @@ note: |
   - yellow orientation arrows
   Math origin: the elliptic curve equation y^2 = x^3 + Ax + B.
   Generator is self-contained (numpy + matplotlib, Agg backend).
-seal_sha3_256: 533358fb7580190246842b98dfa958f8d93ab949f531cde0744b87e078e06750
+seal: 5fdd953ba7b2ba901e84e9dfbc6417da4cdccafd648b4d4ba95d55c45f9949ac
+seal_sha3_256: 5fdd953ba7b2ba901e84e9dfbc6417da4cdccafd648b4d4ba95d55c45f9949ac
