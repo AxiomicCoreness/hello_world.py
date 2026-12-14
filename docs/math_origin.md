@@ -123,6 +123,19 @@ For the unshifted projector Hamiltonian $H_{\pi_2} = \sum_k \pi_2(k,k+1)$:
 
 - The two conventions are reconciled by the constant shift $-2n_{\mathrm{bonds}}/3$; no parity restriction on $\dim\ker H_B$ follows from either form.
 
+Counterexample to the old "PBC value everywhere" claim:
+
+- $N = 4$, OBC: $E_0^{(A)} = -2$, not $-8/3$.
+
+### Kernel dimension (tested ED range; no parity qualifier)
+
+| Boundary | $N$ tested | $E_0^{(B)}$ | $\dim\ker H_B$ |
+|----------|------------|-------------|----------------|
+| PBC | $3,4,5,6$ | $0$ | $1$ |
+| OBC | $2,3,4,5$ | $0$ | $4$ |
+
+The earlier parity restriction "$N \in 2\mathbb{Z}$" was not a property of $H_B$ and is removed.
+
 ---
 
 ## 3. 600-cell / lattice metadata
@@ -208,6 +221,9 @@ $$
 
 while the three $\Gamma^t{}_{ij}$ components carry $1/(1-kr^2)$ factors but remain nonzero at $k=0$ through $a\dot a$.
 
+All other components vanish. Torsion-free and metric-compatible by construction.
+At $k = 0$, the remaining spatial curvature expressions reduce to flat slicing.
+
 ---
 
 ## 5. Track boundary
@@ -216,6 +232,7 @@ while the three $\Gamma^t{}_{ij}$ components carry $1/(1-kr^2)$ factors but rema
 |-------|---------|-----------------|
 | **A — this file** | TS_dynamic, AKLT audit, 600-cell / lattice facts, Christoffel layers | shell embed texts, sha256 of packaging scripts |
 | **B — `sovereign_shell_merge.py`** | EmbeddedScript list, verify / extract / chain CLI | TS score, AKLT spectra, curvature formulas |
+| **C — ledger / embedded payloads** | Historical seals and hashes | bulk header rewrites |
 
 Mixing them caused loss of the mathematical provenance when tooling stubs
 were prioritised. Keep them separate.
