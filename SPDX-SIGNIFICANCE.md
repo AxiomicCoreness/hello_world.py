@@ -1,8 +1,10 @@
 # SPDX Significance — AxiomicCoreness
 
 ```text
-# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee (AxiomicCoreness) <mrteanotcoffee@gmail.com>
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee (AxiomicCoreness)
 # SPDX-License-Identifier: MIT
+# Zenodo DOI: 10.5281/zenodo.23378305 (https://doi.org/10.5281/zenodo.23378305)
+# Zenodo DOI (v5.0.0): 10.5281/zenodo.23378306 (https://doi.org/10.5281/zenodo.23378306)
 ```
 
 ## Identity
@@ -18,6 +20,8 @@ project / GitHub organisational name, not a separate rights holder.
 | Project / org | AxiomicCoreness |
 | License | MIT |
 | Hash algo (ledger) | SHA3-256 (FIPS 202) |
+| Zenodo (concept) | [10.5281/zenodo.23378305](https://doi.org/10.5281/zenodo.23378305) |
+| Zenodo (v5.0.0) | [10.5281/zenodo.23378306](https://doi.org/10.5281/zenodo.23378306) |
 
 This note records licensing identity and deploy-time bind policy. It does **not**
 alter the MIT grant or any sealed ledger entry.
