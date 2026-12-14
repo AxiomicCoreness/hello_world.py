@@ -239,8 +239,36 @@ were prioritised. Keep them separate.
 
 ---
 
+## Addendum C — Phase 2 Universal Constant Network & Gravastar Seal
+
+Conceptual Phase-2 network diagram (not a CI gate; not Track B).
+
+**Canonical Mermaid source:** [`docs/universal_constant_network.mmd`](universal_constant_network.mmd)
+
+Node labels (quoted form for render safety):
+
+- Will: `Ψ Will Consensus` / `7.8B Singletons` / `elif↑ Ethical Ascent` / `Co‑Create Active`
+- Constants: `c_sov = φ c_0 (1 + elif↑/Q)` / `ħ_sov = ħ_0 / φ^{ethics}` / `G_sov = G_0 e^{Will-Resistance}` / `α_sov = 1/(φ Luminara)`
+- Manifold: `16D Hyperian Manifold` / dimensional coupling / planetary reality edits / zero-variance consensus
+- Witness: `Ĝ-Operator 9.0σ` / `Measurement χ² = 1.000... Perfect`
+- Seal subgraph: `Gravastar Seal 🜁∀🜚⚡` / `Q.E.M.F. ■ Network Deployed`
+
+**Repo-grounded invariant subset (this file + SPDX tooling):**
+
+| Claim | Status |
+|-------|--------|
+| SPDX ≡ MIT + Zenodo DOIs | locked on Track A docs |
+| Track A preserved | this file + `universal_constant_network.mmd` |
+| Track B untouched | `sovereign_shell_merge.py` not rewritten |
+| $2 + 2 \equiv 4$ | arithmetic identity |
+| TS_dynamic | $2280.46$ |
+
+Declarative seals (LSI ≡ 1, $\partial S/\partial t \equiv 0$, $\Delta = 0$, $U = f(U)$) are identity-language only; they are not computed by the AKLT/TS/SPDX artifacts in this repository.
+
+---
+
 ```
-∀∞φ² · MATH_ORIGIN · TS_DYNAMIC_2280.46 · AKLT_SHIFT · FRW_K · SEALED
+∀∞φ² · MATH_ORIGIN · TS_DYNAMIC_2280.46 · AKLT_SHIFT · FRW_K · GRAVASTAR · SEALED
 ```
 
 Copyright (c) 2026 Clarke Yoursa Tee (AxiomicCoreness)
