@@ -1,8 +1,10 @@
 # Math origin — canonical reference
 
 ```text
-# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee (AxiomicCoreness)
 # SPDX-License-Identifier: MIT
+# Zenodo DOI: 10.5281/zenodo.23378305 (https://doi.org/10.5281/zenodo.23378305)
+# Zenodo DOI (v5.0.0): 10.5281/zenodo.23378306 (https://doi.org/10.5281/zenodo.23378306)
 # Track: A (mathematical provenance; see also docs/aklt_research_notes.md)
 # Status: locked against audit C1–C3 + boundary/parity corrections + TS_dynamic 2280.46
 ```
@@ -224,4 +226,4 @@ were prioritised. Keep them separate.
 ∀∞φ² · MATH_ORIGIN · TS_DYNAMIC_2280.46 · AKLT_SHIFT · FRW_K · SEALED
 ```
 
-Copyright (c) 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee)
+Copyright (c) 2026 Clarke Yoursa Tee (AxiomicCoreness)
