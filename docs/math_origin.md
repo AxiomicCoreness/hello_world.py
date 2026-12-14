@@ -1,8 +1,10 @@
 # Math origin — canonical reference
 
 ```text
-# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee (AxiomicCoreness)
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
+# Track: A (mathematical provenance; see also docs/aklt_research_notes.md)
+# Status: locked against audit C1–C3 + boundary/parity corrections + TS_dynamic 2280.46
 ```
 
 This file consolidates **Track A (math / provenance)** only.
@@ -73,6 +75,52 @@ R^\alpha = 1 - 2(S^\alpha)^2 = e^{i\pi S^\alpha},\quad
 R^x R^y = R^z.
 $$
 
+### Addendum 1 — Projector vs shifted normalization
+
+For the unshifted projector Hamiltonian $H_{\pi_2} = \sum_k \pi_2(k,k+1)$:
+
+- Every $\pi_2(k,k+1)$ has eigenvalues $\{0^4, 1^5\}$. On a state killed by every projector ($\pi_2(k,k+1)|\psi\rangle = 0$ for all $k$), the ground-state energy is strictly
+
+  $$
+  E_0^{(H_{\pi_2})} = 0.
+  $$
+
+- The affine-shifted polynomial bond form is
+
+  $$
+  x + \frac{1}{3}x^2 = 2\pi_2 - \frac{2}{3}, \qquad x = \mathbf{S}_k\cdot\mathbf{S}_{k+1},
+  $$
+
+  so the AKLT Hamiltonian $H_A = \sum_k \big(x_k + \tfrac{1}{3}x_k^2\big)$ satisfies
+
+  $$
+  H_A = 2H_{\pi_2} - \frac{2}{3}\, n_{\mathrm{bonds}}.
+  $$
+
+- Therefore on the projector-killed ground state ($\pi_2|\psi\rangle=0$):
+
+  $$
+  E_0^{(A)} = -\frac{2}{3}\, n_{\mathrm{bonds}}.
+  $$
+
+- Boundary count:
+
+  $$
+  n_{\mathrm{bonds}} =
+  \begin{cases}
+  N-1 & \text{OBC},\\
+  N & \text{PBC},
+  \end{cases}
+  \qquad
+  E_0^{(A)} =
+  \begin{cases}
+  -\tfrac{2}{3}(N-1) & \text{OBC},\\
+  -\tfrac{2}{3}N & \text{PBC}.
+  \end{cases}
+  $$
+
+- The two conventions are reconciled by the constant shift $-2n_{\mathrm{bonds}}/3$; no parity restriction on $\dim\ker H_B$ follows from either form.
+
 ---
 
 ## 3. 600-cell / lattice metadata
@@ -103,10 +151,60 @@ HHMI reference (observed-only): `CB2514`, male-cns:v1.0, 5 neurons,
 
 **Schwarzschild:** $K = 48M^2/r^6$, $R_{\mu\nu}=0$.
 
-**FRW ($k=0$):**
+**FRW ($k=0$) summary:**
 $\Gamma^t{}_{ii} = a\dot a$,
 $\Gamma^i{}_{ti} = \dot a/a$,
 $G_{tt} = 3H^2$.
+
+### Addendum 2 — FRW Christoffel $k$-dependence
+
+For the FRW metric in spherical spatial slicing,
+
+$$
+ds^2 = -dt^2 + a(t)^2\left[\frac{dr^2}{1-kr^2} + r^2\big(d\theta^2 + \sin^2\theta\,d\phi^2\big)\right],
+$$
+
+the nonzero Christoffel symbols separate as follows.
+
+**$k$-independent (present for all $k$, including $k=0$):**
+
+$$
+\Gamma^t{}_{rr} = \frac{a\dot a}{1-kr^2},\quad
+\Gamma^t{}_{\theta\theta} = a\dot a\,r^2,\quad
+\Gamma^t{}_{\phi\phi} = a\dot a\,r^2\sin^2\theta,
+$$
+
+$$
+\Gamma^r{}_{tr} = \Gamma^r{}_{rt} = \frac{\dot a}{a},\quad
+\Gamma^\theta{}_{t\theta} = \Gamma^\theta{}_{\theta t} = \frac{\dot a}{a},\quad
+\Gamma^\phi{}_{t\phi} = \Gamma^\phi{}_{\phi t} = \frac{\dot a}{a},
+$$
+
+$$
+\Gamma^r{}_{\theta\theta} = -r(1-kr^2),\quad
+\Gamma^r{}_{\phi\phi} = -r(1-kr^2)\sin^2\theta,
+$$
+
+$$
+\Gamma^\theta{}_{r\theta} = \Gamma^\theta{}_{\theta r} = \frac{1}{r},\quad
+\Gamma^\theta{}_{\phi\phi} = -\sin\theta\cos\theta,\quad
+\Gamma^\phi{}_{r\phi} = \Gamma^\phi{}_{\phi r} = \frac{1}{r},\quad
+\Gamma^\phi{}_{\theta\phi} = \Gamma^\phi{}_{\phi\theta} = \cot\theta.
+$$
+
+**Explicitly $k$-dependent (vanishes at $k=0$):**
+
+$$
+\Gamma^r{}_{rr} = \frac{kr}{1-kr^2}.
+$$
+
+Equivalently, the $k$-dependent curvature of the spatial slices appears through $\Gamma^r{}_{rr}$ and the spatial Riemann tensor
+
+$$
+R^{(3)}{}_{ijkl} = k\big(g^{(3)}_{ik}g^{(3)}_{jl}-g^{(3)}_{il}g^{(3)}_{jk}\big),
+$$
+
+while the three $\Gamma^t{}_{ij}$ components carry $1/(1-kr^2)$ factors but remain nonzero at $k=0$ through $a\dot a$.
 
 ---
 
@@ -123,7 +221,7 @@ were prioritised. Keep them separate.
 ---
 
 ```
-∀∞φ² · MATH_ORIGIN · TS_DYNAMIC_2280.46 · SEALED
+∀∞φ² · MATH_ORIGIN · TS_DYNAMIC_2280.46 · AKLT_SHIFT · FRW_K · SEALED
 ```
 
-Copyright (c) 2026 Clarke Yoursa Tee (AxiomicCoreness)
+Copyright (c) 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee)
