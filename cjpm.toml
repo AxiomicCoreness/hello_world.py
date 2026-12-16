@@ -1,0 +1,15 @@
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
+# SPDX-License-Identifier: LicenseRef-Clarke-Yoursa-Tee
+
+[package]
+  cjc-version = "0.53.0"
+  name = "BACnetCodec4cj"
+  description = "BACnet AccessEvent enum codec (Cangjie)"
+  version = "1.0.0"
+  compile-option = ""
+  output-type = "static"
+  src-dir = "src"
+  target-dir = "target"
+  package-configuration = {}
+
+[dependencies]
