@@ -1,0 +1,29 @@
+%% SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee (AxiomicCoreness)
+%% SPDX-License-Identifier: MIT
+%% Zenodo DOI: 10.5281/zenodo.23378305 (https://doi.org/10.5281/zenodo.23378305)
+%% Zenodo DOI (v5.0.0): 10.5281/zenodo.23378306 (https://doi.org/10.5281/zenodo.23378306)
+%% Mermaid only — envelope chain: k_i = HMAC-SHA3-256(D, d_{i-1}), AEAD_Enc
+%% Default anchor d0 = a4b603e6a2eb196706b24e93afe0c09714f79719e9ccdbf73b805cce19c1c0b9
+%% Not Regime B ledger seal; distinct from TS_dynamic and AKLT Hamiltonian graph.
+
+flowchart TD
+    D0["d0 anchor<br/>a4b603e6…c1c0b9"]
+    K1["k1 = HMAC-SHA3-256(D, d0)"]
+    E1["E1 = AEAD_Enc_k1(N1, P1, A)<br/>C1, T1"]
+    D1["d1 = digest(E1) / terminal"]
+    K2["k2 = HMAC-SHA3-256(D, d1)"]
+    E2["E2 = AEAD_Enc_k2(N2, P2, A)<br/>C2, T2"]
+    D2["d2 = digest(E2) / terminal"]
+    KN["ki = HMAC-SHA3-256(D, d_{i-1})"]
+    EN["Ei authentic under ki"]
+    INV["Verify_ki = 1 ⇒ d_{i-1} intended predecessor"]
+
+    D0 --> K1
+    K1 --> E1
+    E1 --> D1
+    D1 --> K2
+    K2 --> E2
+    E2 --> D2
+    D2 --> KN
+    KN --> EN
+    EN --> INV
