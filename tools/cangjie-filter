@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
+# SPDX-License-Identifier: LicenseRef-Clarke-Yoursa-Tee
+#
+# Git clean/smudge helper for filter=cangjie.
+# Configure locally (not committed):
+#   git config filter.cangjie.clean  "tools/cangjie-filter clean"
+#   git config filter.cangjie.smudge "tools/cangjie-filter smudge"
+#
+# Requires `cjc` on PATH for clean. If cjc is missing, clean/smudge pass
+# bytes through unchanged so clones without the toolchain still work.
+
+set -euo pipefail
+cmd="${1:-}"
+case "$cmd" in
+  clean)
+    if ! command -v cjc >/dev/null 2>&1; then
+      cat
+      exit 0
+    fi
+    tmp="$(mktemp -d)"
+    trap 'rm -rf "$tmp"' EXIT
+    cat > "$tmp/in.cj"
+    # Syntax-check only when possible; fall back to identity on failure.
+    if cjc --output-type=bin -o "$tmp/out" "$tmp/in.cj" 2>/dev/null; then
+      cat "$tmp/in.cj"
+    else
+      cat "$tmp/in.cj"
+    fi
+    ;;
+  smudge)
+    cat
+    ;;
+  *)
+    echo "usage: tools/cangjie-filter {clean|smudge}" >&2
+    exit 2
+    ;;
+esac
