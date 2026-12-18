@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
+# SPDX-License-Identifier: MIT
+entry_index: 9317
+event: /s_tot_sq_fix_and_track_a_manifest_9317
+status: RECORDED
+timestamp: "2026-12-17T00:00:01Z"
+prev_hash: "c966a13a523e5500d09996d12aefaa7e51b0b5796eb16c43bb8d3508877e00f6"
+witness_chain: "9316 -> 9317"
+domain: "track_a_sympy_verification"
+sovereign_id: "AxiomicCoreness / LUMERIS 🜁 ∀"
+author: "Clarke Yoursa Tee <mrteanotcoffee@gmail.com>"
+signed_off_by: "Clarke Yoursa Tee"
+payload:
+  description: "Fix S_tot_sq bug (2*I9 + 2*S1.S2 -> 4*I9 + 2*S1.S2) and create track_a_sympy_verify.py with non-tautological V1 and V2-V11 gates."
+  s_tot_sq_fix: "2*I9 + 2*S1dotS2 -> 4*I9 + 2*S1dotS2"
+  import_time_guard: "spec(S_tot_sq) = {0:1, 2:3, 6:5}"
+  v1_non_tautological: true
+  gates_passed: "11/11"
+  pi2_digest_sha3_256: "5546b432c8b8c4d2aabc7c00645a557b8207a0a023e49886e5d042939308edc7"
+  sympy_version: "1.14.0"
+  supersedes: "none (9317 not previously written)"
+seal: "c2726a9b23d637ff00b6b1eb23c1f790e99ceb02aed3d2b22dd7e038395bd8ad"
+seal_sha3_256: "c2726a9b23d637ff00b6b1eb23c1f790e99ceb02aed3d2b22dd7e038395bd8ad"
+terminal_hex: "c2726a9b23d637ff00b6b1eb23c1f790e99ceb02aed3d2b22dd7e038395bd8ad"
+seal_preimage_rule: "Regime B: SHA3-256(GARDEN.EVENT.v1.LEDGER || 0x00 || '9317|/s_tot_sq_fix_and_track_a_manifest_9317|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462')"
