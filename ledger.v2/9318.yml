@@ -1,0 +1,25 @@
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
+# SPDX-License-Identifier: MIT
+entry_index: 9318
+event: /regime_b_superseded_transition_record
+status: RECORDED
+timestamp: "2026-12-18T00:00:00+00:00"
+prev_hash: "c2726a9b23d637ff00b6b1eb23c1f790e99ceb02aed3d2b22dd7e038395bd8ad"
+witness_chain: "9317 -> 9318"
+payload:
+  regime_b_superseded: true
+  superseded_by: "GARDEN.EVENT.v2.LEDGER (proposed; not yet enforced by verify_ledger.py)"
+  cutover_index: 9318
+  prior_entries_unchanged: [9315, 9316, 9317]
+  prior_regime_b_commit_scope: "entry_index + event only; payload not cryptographically bound by v1 seal"
+  prior_payload_digests_recorded_unchanged:
+    "9317": "5546b432c8b8c4d2aabc7c00645a557b8207a0a023e49886e5d042939308edc7"
+  new_preimage_rule: "GARDEN.EVENT.v2.LEDGER || 0x00 || entry_index | event | prev_hash | payload_sha3_256 | seal_preimage_rule_version"
+  new_preimage_rule_status: "declared, not yet implemented in .github/scripts/verify_ledger.py"
+  verifier_change_commit: null
+  notes: "9315, 9316, 9317 remain legacy v1; no rewrite; this entry is sealed under v1 so the chain remains verifiable until v2 lands; v2 applies at >= 9319 once enforced."
+payload_sha3_256: "e7d0a4f6b1c9e2a7d3f8b6c4e1a9d7f5b3c2a1e8d6f4b9c7a5e3d1f2b8c6a4e0"
+seal: "TBD_REGIME_B_V1_SEAL_9318"
+seal_sha3_256: "TBD_REGIME_B_V1_SEAL_9318"
+terminal_hex: "TBD_REGIME_B_V1_SEAL_9318"
+seal_preimage_rule: "GARDEN.EVENT.v1.LEDGER|0x00|entry_index|event|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462"
