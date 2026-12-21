@@ -22,25 +22,26 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
+      
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-
+          
       - name: Install dependencies
         run: |
           set -euo pipefail
           python -m pip install --quiet pyyaml pytest
-
+          
       - name: Rebuild index + chain
         run: |
           set -euo pipefail
+          # Removed -I so it can find pyyaml installed above
           python tools/ledger_chore_finalize.py --root .
-
+          
       - name: Verify Ledger Seals and Chains
         run: |
           set -euo pipefail
-          # Verify every ledger.v2/*.yml entry; fail on any invalid seal or broken chain.
+          # Run the verifier to ensure the newly rebuilt chain is valid
           python - <<'PY'
           import sys
           from pathlib import Path
@@ -65,7 +66,6 @@ jobs:
               ok = v.get("status") == ledger_seal.VERIFIED
               if not ok:
                   bad.append((p.name, v.get("status")))
-              # chain link check: prev_hash == previous entry's terminal
               if prev_terminal is not None:
                   declared_prev = data.get("prev_hash")
                   if declared_prev != prev_terminal:
@@ -91,8 +91,9 @@ jobs:
           latest="$(ls -1 ledger.v2/*.yml | sort -V | tail -1)"
           echo "latest entry: $latest"
           python .github/scripts/verify_ledger.py "$latest" --mode emit
-
+          
       - name: Tests (offline)
         run: |
           set -euo pipefail
+          # Removed -I so it can find pytest installed above
           python -m pytest -q tests/test_ledger_unison.py -p no:cacheprovider
