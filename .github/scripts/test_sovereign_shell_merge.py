@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: MIT
-# Copyright (c) 2026 Clarke Yoursa Tee
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS 🜁 ∀ <mrteanotcoffee@gmail.com>
+# timestamp-iso8601: 2026-12-20T00:00:00Z
 # Zenodo DOI: 10.5281/zenodo.23378305 (https://doi.org/10.5281/zenodo.23378305)
 """Tests for sovereign_shell_merge.py. Run: python3 -I test_sovereign_shell_merge.py"""
 
@@ -12,9 +13,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-# python3 -I omits the script directory from sys.path, so load by path.
-# Resolve the module for both layouts: a sibling file (local / scripts/)
-# or repo-root pythonIDE/ when this test lives under tests/.
+
 def _resolve_module_path() -> Path:
     here = Path(__file__).resolve()
     cwd = Path.cwd().resolve()
@@ -162,7 +161,6 @@ class ExtractTests(unittest.TestCase):
             self.assertNotIn(str(env_v2), written_third)
 
 
-
 class Entry30Tests(unittest.TestCase):
     def test_len_is_31(self) -> None:
         self.assertEqual(len(ssm.SCRIPTS), 31)
@@ -179,7 +177,6 @@ class Entry30Tests(unittest.TestCase):
         self.assertEqual(entry.sha256, ssm.script_digest(entry.text))
         self.assertEqual(entry.line_count, 487)
         self.assertTrue(entry.text.startswith("#!/bin/bash\n"))
-        # Entries 0-29 remain the PR #209 smoke-test at the previous tail.
         self.assertEqual(ssm.SCRIPTS[29].path, "snap/tests/smoke-test.sh")
         self.assertEqual(
             ssm.SCRIPTS[29].sha256,
@@ -201,7 +198,6 @@ class ImportGuardTests(unittest.TestCase):
                     names.add(node.module.split(".")[0])
         forbidden = names & FORBIDDEN_IMPORTS
         self.assertFalse(forbidden, f"forbidden imports: {sorted(forbidden)}")
-
 
 
 class ChainTests(unittest.TestCase):
@@ -258,7 +254,6 @@ class ChainTests(unittest.TestCase):
         self.assertEqual(buf.getvalue(), ssm.format_chain())
 
 
-
 class AppendBeforeMainTests(unittest.TestCase):
     def test_defined_immediately_before_main(self) -> None:
         source = MODULE_PATH.read_text(encoding="utf-8")
@@ -266,15 +261,12 @@ class AppendBeforeMainTests(unittest.TestCase):
         main = source.index("def main(argv: Iterable[str] | None = None) -> int:")
         self.assertLess(fn, main)
         between = source[fn:main]
-        # No other function is defined between appendbeforemain and main.
         self.assertNotIn("\ndef ", between[4:])
 
     def test_appendbeforemain_verify_and_chain(self) -> None:
         import io
         import os
         from contextlib import redirect_stdout
-        # A repo-root cwd (CI) may already contain tools/ledger_index.py.
-        # This case covers the no-ledger-file path, so use a clean temp dir.
         with tempfile.TemporaryDirectory() as tmp:
             prev = os.getcwd()
             buf = io.StringIO()
@@ -323,6 +315,116 @@ class AppendBeforeMainTests(unittest.TestCase):
         self.assertEqual(rc, 0)
         self.assertIn("VERIFY PASS", buf.getvalue())
         self.assertIn("snap/tests/smoke-test.sh", buf.getvalue())
+
+
+class PbcObcIntegrationTests(unittest.TestCase):
+    """Primary test cases for the pbc_obc package (7-file contract + chi_tunneling).
+
+    Additive to the sovereign_shell_merge tests. Skipped (not failed) when pbc_obc
+    or numpy cannot be imported, so the offline test step (pyyaml + pytest only)
+    stays green.
+    """
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        try:
+            import pbc_obc  # noqa: F401
+        except Exception as exc:
+            raise unittest.SkipTest(f"pbc_obc unavailable: {type(exc).__name__}: {exc}")
+        try:
+            import numpy  # noqa: F401
+        except Exception as exc:
+            raise unittest.SkipTest(f"numpy unavailable: {type(exc).__name__}: {exc}")
+
+    def test_discovery_registry_and_pipeline(self) -> None:
+        from pbc_obc import discover
+        info = discover()
+        self.assertEqual(
+            set(info["modules"].keys()),
+            {"pbc", "obc", "beta", "u_flip", "metric", "tower"},
+        )
+        self.assertEqual(info["pipeline"]["forward"], ["577D", "233D", "12D"])
+        self.assertEqual(info["pipeline"]["inverse"], ["12D", "233D", "577D"])
+        import math
+        phi = (1 + math.sqrt(5)) / 2
+        self.assertAlmostEqual(info["phi"], phi, places=12)
+        self.assertAlmostEqual(info["phi2"], phi * phi, places=12)
+
+    def test_seven_file_contract_present(self) -> None:
+        pbc_dir = Path(__file__).resolve().parents[1] / "pbc_obc"
+        if not pbc_dir.is_dir():
+            for cand in (Path.cwd() / "pbc_obc", MODULE_PATH.parent / "pbc_obc"):
+                if cand.is_dir():
+                    pbc_dir = cand
+                    break
+        self.assertTrue(pbc_dir.is_dir(), f"pbc_obc dir not found: {pbc_dir}")
+        core = {
+            "__init__.py", "compression.py", "bijection.py",
+            "beta_function.py", "u_flip.py", "sovereignty_metric.py",
+            "dimensional_tower.py",
+        }
+        present = {p.name for p in pbc_dir.glob("*.py")}
+        self.assertTrue(core.issubset(present), f"missing core files: {core - present}")
+        self.assertIn("chi_tunneling.py", present)
+
+    def test_run_all_verifications_pass(self) -> None:
+        from pbc_obc import run_all_verifications
+        r = run_all_verifications()
+        self.assertTrue(r["pbc"]["pass"], r["pbc"])
+        self.assertTrue(r["obc"]["pass"], r["obc"])
+        self.assertTrue(r["beta"]["pass"], r["beta"])
+        self.assertTrue(r["u_flip"]["pass"], r["u_flip"])
+        self.assertTrue(r["tower"]["pass"], r["tower"])
+
+    def test_pbc_trace_is_phi_squared(self) -> None:
+        import math
+        from pbc_obc import run_all_verifications
+        r = run_all_verifications()
+        phi2 = ((1 + math.sqrt(5)) / 2) ** 2
+        self.assertAlmostEqual(float(r["pbc"]["trace"]), phi2, places=10)
+
+    def test_tower_fibonacci_dims(self) -> None:
+        from pbc_obc.dimensional_tower import verify_fibonacci_dims
+        ok, msg = verify_fibonacci_dims()
+        self.assertTrue(ok, msg)
+        self.assertIn("233", msg)
+        self.assertIn("377", msg)
+
+    def test_chi_tunneling_gate_7100(self) -> None:
+        try:
+            from pbc_obc.chi_tunneling import ChiTunnelingGate
+        except Exception as exc:
+            raise unittest.SkipTest(f"chi_tunneling unavailable: {type(exc).__name__}: {exc}")
+        g = ChiTunnelingGate()
+        self.assertEqual(g.gate_id, 7100)
+        ok, msg = g.verify_chi()
+        self.assertTrue(ok, msg)
+
+    def test_sovereign_shell_merge_invariants_under_pbc_obc(self) -> None:
+        self.assertEqual(ssm.SCRIPT_COUNT, 31)
+        self.assertEqual(len(ssm.SCRIPTS), 31)
+        self.assertEqual(ssm.CAPABILITY_CHAIN_INDEX, 29)
+        self.assertEqual(ssm.SCRIPTS[29].path, "snap/tests/smoke-test.sh")
+        self.assertTrue(ssm.verify())
+
+    def test_appendbeforemain_with_pbc_obc_present(self) -> None:
+        import io
+        import os
+        from contextlib import redirect_stdout
+        with tempfile.TemporaryDirectory() as tmp:
+            prev = os.getcwd()
+            buf = io.StringIO()
+            try:
+                os.chdir(tmp)
+                with redirect_stdout(buf):
+                    ok = ssm.appendbeforemain()
+            finally:
+                os.chdir(prev)
+        self.assertTrue(ok)
+        out = buf.getvalue()
+        self.assertIn("VERIFY PASS", out)
+        self.assertIn("PASS  29  snap/tests/smoke-test.sh", out)
+        self.assertNotIn("Traceback", out)
 
 
 if __name__ == "__main__":
