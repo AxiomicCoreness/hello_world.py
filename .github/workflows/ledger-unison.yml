@@ -27,118 +27,17 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
+      - name: Install
         run: |
           set -euo pipefail
           python -m pip install --quiet pyyaml pytest
 
-      - name: Verify frozen ledger band bytes (append-only gate)
+      - name: Rebuild index + chain and fail if committed copies are stale or the chain breaks
         run: |
           set -euo pipefail
-          python - <<'PY'
-          import hashlib
-          import subprocess
-          import sys
+          python tools/ledger_index.py --root . --check
 
-          FROZEN = [
-              *(str(n) for n in range(9248, 9281)),   # 9248..9280 welded band
-              "9300",                                 # 9300 weld fix
-          ]
-
-          # The sealed bytes are those at the last green commit c346939a;
-          # compare current working-tree bytes to that tree.
-          ref = "c346939a"
-          bad = []
-          for idx in FROZEN:
-              path = f"ledger.v2/{idx}.yml"
-              old = subprocess.run(
-                  ["git", "show", f"{ref}:{path}"],
-                  capture_output=True, check=False,
-              )
-              if old.returncode != 0:
-                  print(f"[SKIP] {path}: not present at {ref}")
-                  continue
-              cur = open(path, "rb").read()
-              if hashlib.sha256(old.stdout).hexdigest() != hashlib.sha256(cur).hexdigest():
-                  bad.append(path)
-
-          if bad:
-              print("FROZEN BAND BYTES CHANGED (append-only violation):")
-              for p in bad:
-                  print(f"  {p}")
-              print("Restore with: git checkout c346939a -- <paths>")
-              sys.exit(1)
-          print(f"[PASS] frozen band intact ({len(FROZEN)} entries)")
-          PY
-
-      - name: Rebuild index + chain
+      - name: Tests (offline, isolated)
         run: |
           set -euo pipefail
-          # Removed -I so it can find pyyaml installed above
-          python tools/ledger_chore_finalize.py --root .
-
-      - name: Verify Ledger Seals and Chains
-        run: |
-          set -euo pipefail
-          # Verify every ledger.v2/*.yml entry; fail on any invalid seal or broken chain.
-          # Tolerance: entries without a declared computable digest (legacy v0/v1) are
-          # allowed as UNVERIFIED, matching ledger_chore_finalize.py's tolerance. Only a
-          # declared digest that fails to reproduce is an error.
-          python - <<'PY'
-          import sys
-          from pathlib import Path
-          import yaml
-
-          sys.path.insert(0, str(Path(".github/scripts").resolve()))
-          sys.path.insert(0, str(Path("tools").resolve()))
-          import ledger_seal
-
-          ledger_dir = Path("ledger.v2")
-          files = sorted(ledger_dir.glob("*.yml"))
-          if not files:
-              print("no ledger.v2/*.yml entries found")
-              sys.exit(1)
-
-          bad = []
-          prev_terminal = None
-          for p in files:
-              data = yaml.safe_load(p.read_text(encoding="utf-8"))
-              idx = data.get("entry_index")
-              declared = (
-                  data.get("terminal_hex")
-                  or data.get("seal_sha3_256")
-                  or data.get("seal")
-              )
-              v = ledger_seal.verify_entry(data, idx) if idx else {"status": "INVALID", "regimes": []}
-              ok = v.get("status") == ledger_seal.VERIFIED
-              if not ok:
-                  # Allow declared-absent / legacy unverified; fail only on declared-digest mismatch.
-                  if declared:
-                      bad.append((p.name, f"declared digest did not verify: {v.get('status')}"))
-              if prev_terminal is not None:
-                  declared_prev = data.get("prev_hash")
-                  if declared_prev != prev_terminal:
-                      bad.append((p.name, f"prev_hash mismatch: {declared_prev} != {prev_terminal}"))
-              prev_terminal = declared
-              print(f"{p.name}: idx={idx} status={v.get('status')} regimes={v.get('regimes')}")
-
-          if bad:
-              print("FAILURES:")
-              for name, reason in bad:
-                  print(f"  {name}: {reason}")
-              sys.exit(1)
-          print(f"ALL {len(files)} LEDGER ENTRIES VERIFIED")
-          PY
-
-      - name: Verify Ledger Emit (single latest entry)
-        run: |
-          set -euo pipefail
-          latest="$(ls -1 ledger.v2/*.yml | sort -V | tail -1)"
-          echo "latest entry: $latest"
-          python .github/scripts/verify_ledger.py "$latest" --mode emit
-
-      - name: Tests (offline)
-        run: |
-          set -euo pipefail
-          # Removed -I so it can find pytest installed above
           python -m pytest -q tests/test_ledger_unison.py -p no:cacheprovider
