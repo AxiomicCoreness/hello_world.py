@@ -13,43 +13,110 @@ The repository is built around `sovereign/engine.py` — the full sovereign engi
 
 ```text
 AxiomicCoreness/
-├── sovereign/ ← φ-harmonic core (Python)
-│   ├── engine.py ← THE ENGINE — scripts/ml_sovereign_core.py
-│   ├── kernel.py ← adjudication kernel (wired_kernel) — K1-K7 gates
-│   ├── octonion_table.py ← Fano-plane octonion multiplication table
-│   ├── phi_mod_mean.py ← φ recomputed from x² − x − 1 = 0, asserted
-│   ├── aklt_e2e.py ← AKLT invariant gates G1-G10
-│   └── __init__.py ← package entry (dependency-light)
+├── sovereign/
+│   ├── engine.py                 scripts/ml_sovereign_core.py
+│   ├── kernel.py                 adjudication kernel (wired_kernel) K1–K7
+│   ├── octonion_table.py         Fano-plane octonion multiplication
+│   ├── phi_mod_mean.py           φ recomputed from x² − x − 1 = 0
+│   ├── aklt_e2e.py               AKLT invariant gates G1–G10
+│   └── __init__.py
 │
-├── quantum/cdp_convergence/ ← CDP convergence package (WebSocket gate, OAuth2)
-├── quantum/cordis_bridge/ ← Cordis bridge package
+├── quantum/
+│   ├── cdp_convergence/          CDP convergence package (WebSocket gate, OAuth2)
+│   ├── cordis_bridge/            Cordis bridge package
+│   └── ...
 │
-├── app/ ← FastAPI service (app.main:app, port 8000)
-├── port380_mcp.py ← FastAPI gate: /health(z), /status (minimal), /gate, X-Garden-Secret /pulse + /mcp/tool + /status/internal (Python only; PORT default 380, host 127.0.0.1)
-├── .container/ ← stdlib container app + supervisor (port 380)
+├── pbc_obc/                      PBC/OBC bidirectional compression pipeline
+│   ├── __init__.py               discovery endpoint, MODULES, PIPELINE, main()
+│   ├── compression.py            PBC 577D → 233D (numpy)
+│   ├── bijection.py              OBC 144D → 12D (numpy)
+│   ├── beta_function.py          B(φ, φ²) evaluation
+│   ├── u_flip.py                 Q' = -Q^T involution + scalar invariance
+│   ├── sovereignty_metric.py     Tr(G) = φ² metric builder
+│   ├── dimensional_tower.py      233D → 377D → 577D → 777D
+│   └── chi_tunneling.py          gate 7100 χ-tunneling (mpmath) — additive 8th
 │
-├── src/main/java/com/fruitfly/brain/ ← Java 17 simulation sidecar
+├── app/                          FastAPI service (app.main:app, port 8000)
+├── port380_mcp.py                /health(z), /status, /gate, X-Garden-Secret,
+│                                 /pulse, /mcp/tool, /status/internal
+├── .container/                   stdlib container app + supervisor (port 380)
+│   └── mtls_reach.sh             487 lines, MIT
+│
+├── src/main/java/com/fruitfly/brain/
 │   ├── SovereignMain.java
 │   ├── SovereignConstants.java
-│   ├── WarriorQuadratic.java ← seed polynomial x² − x − 1 = 0
+│   ├── WarriorQuadratic.java     x² − x − 1 = 0
 │   ├── LIFRK4.java
 │   ├── Connectome.java
 │   └── ...
-├── src/test/java/com/fruitfly/brain/ ← JUnit 5 tests
+├── src/test/java/com/fruitfly/brain/
 │   ├── WarriorQuadraticTest.java
 │   ├── KaTeXMacroSetTest.java
 │   └── ...
 │
-├── scripts/ ← operational scripts
-│   ├── build.sh ← Maven jar build
-│   ├── run-simulation.sh ← run the Sovereign Brain jar
-│   ├── lint.sh ← one-surface lint gate
-│   ├── link_core.sh ← symlink .container/ at the sovereign engine
+├── scripts/
+│   ├── build.sh                  Maven jar build
+│   ├── run-simulation.sh         run Sovereign Brain jar
+│   ├── lint.sh                   one-surface lint gate
+│   ├── link_core.sh              symlink .container/ at sovereign engine
+│   ├── sovereign_shell_merge.py  (pythonIDE/ in tests; scripts/ also accepted)
 │   └── ...
 │
-├── tests/ ← pytest suite
-├── workflows/ ← CI + deploy, AKLT e2e
-├── .github/workflows/ ← python-package CI
-├── docs/ ← architecture, KaTeX macros, schema
-├── pom.xml ← Maven build for the Java sidecar
-└── requirements.txt ← Python dependencies
+├── tests/
+│   ├── test_ledger_unison.py
+│   ├── test_sovereign_shell_merge.py
+│   ├── test_l1_coherence_four_track.py
+│   ├── test_track_a_sympy_verify.py
+│   └── ...
+│
+├── workflows/                    CI + deploy, AKLT e2e
+├── .github/workflows/
+│   ├── ledger-unison.yml
+│   ├── python-package.yml
+│   ├── prebuild-gates.yml
+│   ├── verify.yml
+│   └── ...
+│
+├── docs/
+│   ├── math_origin.md            Track A Addendum C (C.1–C.10)
+│   ├── temporal/
+│   │   ├── locked_value_summary.md
+│   │   ├── dfs_condition.md
+│   │   ├── aklt_bond_hamiltonian.md
+│   │   ├── transfer_matrix.md
+│   │   ├── phi_frequency_ladder.md
+│   │   ├── pi_rotation_group.md
+│   │   ├── christoffel_curvature.md
+│   │   └── ts_dynamic.md
+│   ├── universal_constant_network.mmd
+│   ├── i_ching_number_map.md
+│   ├── aklt_qiskit_assembly.md
+│   ├── track_a_mathematical_locks.md
+│   ├── galactic_cluster_symbolic.mmd
+│   └── ...
+│
+├── ledger/                       v1 entries (YAML, numbered stems)
+├── ledger.v2/                    v2 entries (9315–9323, seals 745a3c47…, 0f06279b…, d04ccbfc…)
+├── tools/
+│   ├── ledger_seal.py            regime_a, regime_b, regime_s, verify_entry
+│   ├── ledger_index.py           --root . --check
+│   ├── ledger_chore_finalize.py  --root .
+│   ├── cangjie-filter            clean/smudge (syntax-check; cjc)
+│   └── ...
+│
+├── track_a_sympy_verify.py       V1–V16 exact SymPy verification
+├── fact_check_i_ching_number_map.py
+├── l1_coherence_four_track.py    H₁₄₄ = H₉ ⊗ H₁₆, C_ℓ₁ = T1+T2+T3+T4
+├── uprho_envelope.py             hash-chained AES-256-GCM provenance envelope
+├── verify_repo.py                fail-closed repo verification
+├── .github/scripts/verify_ledger.py
+├── .reuse/dep5
+├── LICENSES/LicenseRef-Clarke-Yoursa-Tee.txt
+├── pom.xml                       Maven build for Java sidecar
+├── requirements.txt              full dependency list (pyyaml, pytest, sympy,
+│                                 numpy, mpmath, cryptography)
+├── .gitattributes                ledger overrides last (byte-exact, -text -diff)
+├── .gitignore                    temp patterns; tracked ledger YAML not ignored
+├── SHA256SUMS
+├── .zenodo.json
+└── LICENSE
