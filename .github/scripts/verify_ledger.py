@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS 🜁 ∀ <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
+# timestamp-iso8601: 2026-12-20T00:00:00Z
 """
 verify_ledger.py — verify a ledger entry's seal against its body.
 
@@ -14,6 +15,12 @@ Dual regime (append-only safe):
 
 For entry_index >= 9281, Regime B is the expected regime. An A-only match
 is accepted but flagged.
+
+pbc_obc hook (optional):
+  --pbc-obc          run pbc_obc discovery + run_all_verifications() (read-only)
+  --require-pbc-obc  make pbc_obc verification mandatory (fail if unavailable/failing)
+  --pbc-obc-chi      also verify pbc_obc.chi_tunneling gate 7100
+  --pbc-obc-digest   print SHA3-256 of pbc_obc/*.py files
 """
 
 from __future__ import annotations
@@ -28,7 +35,7 @@ import sys
 import uuid
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Dict, Iterable, List, Optional
+from typing import Any, Dict, Iterable, List, Optional, Tuple
 
 try:
     import yaml
@@ -36,11 +43,10 @@ try:
 except ImportError:
     HAVE_YAML = False
 
-
-import sys as _sys
-from pathlib import Path as _Path
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "tools"))
-import ledger_seal  # shared seal core (tools/ledger_seal.py)
+# Shared seal core (tools/ledger_seal.py); resolve relative to repo root.
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_REPO_ROOT / "tools"))
+import ledger_seal  # noqa: E402
 
 HASH_ALGO = "sha3_256"
 HASH_RE = re.compile(r"([0-9a-fA-F]{64})")
@@ -68,6 +74,7 @@ SERIES_ORIGINS = {"510510": "8980"}
 ENTRY_INDEX_RE = re.compile(r"^entry_index:\s*['\"]?(\d+)(?:\.\d*)?['\"]?", re.MULTILINE)
 REGIME_B_FROM = 9281
 
+
 def json_default(obj: Any) -> Any:
     if isinstance(obj, _dt.datetime):
         if obj.tzinfo is None:
@@ -92,6 +99,7 @@ def json_default(obj: Any) -> Any:
         return obj.as_posix()
     return str(obj)
 
+
 class Entry:
     __slots__ = (
         "path", "index", "n", "series", "data",
@@ -112,12 +120,14 @@ class Entry:
         self.chain_next: Optional[str] = None
         self.notes: List[str] = []
 
+
 def _iter_yaml_files(ledger_dir: str) -> Iterable[str]:
     if not os.path.isdir(ledger_dir):
         return
     for name in sorted(os.listdir(ledger_dir)):
         if name.endswith((".yaml", ".yml")):
             yield os.path.join(ledger_dir, name)
+
 
 def _load_yaml_file(path: str) -> List[Dict[str, Any]]:
     with open(path, "r", encoding="utf-8") as f:
@@ -126,6 +136,7 @@ def _load_yaml_file(path: str) -> List[Dict[str, Any]]:
         raise RuntimeError("PyYAML required to load ledger YAML files")
     docs = list(yaml.safe_load_all(text))
     return [d for d in docs if isinstance(d, dict) and d]
+
 
 def resolve_entry_index(data: Dict[str, Any], raw_text: Optional[str] = None,
                         raw_match: Optional[str] = None) -> Any:
@@ -141,8 +152,10 @@ def resolve_entry_index(data: Dict[str, Any], raw_text: Optional[str] = None,
         return int(parsed)
     return parsed
 
+
 def _index_str(n: Any) -> str:
     return str(n).zfill(4)
+
 
 def _series_of(index: str) -> str:
     z = index.zfill(4)
@@ -151,9 +164,11 @@ def _series_of(index: str) -> str:
             return p
     return z[:2]
 
+
 def _is_non_event(doc: Dict[str, Any]) -> bool:
     cls = doc.get("document_class") or doc.get("kind")
     return isinstance(cls, str) and cls in NON_EVENT_CLASSES
+
 
 def load_entries(ledger_dir: str,
                  wanted_series: Optional[List[str]] = None) -> List[Entry]:
@@ -183,15 +198,18 @@ def load_entries(ledger_dir: str,
             entries.append(Entry(path=path, index=index, series=series, data=doc, n=n))
     return entries
 
+
 def canonical_hash(data: dict) -> str:
     """Regime A — delegated to the shared core."""
     return ledger_seal.regime_a(data)
+
 
 def event_hash(data: dict, n: Any = None) -> Optional[str]:
     """Regime B — delegated to the shared core."""
     if n is None:
         n = resolve_entry_index(data)
     return ledger_seal.regime_b(data, n)
+
 
 def declared_hex(data: dict) -> Optional[str]:
     seal = str(data.get("seal", ""))
@@ -203,6 +221,7 @@ def declared_hex(data: dict) -> Optional[str]:
         if isinstance(v, str) and HASH_RE.fullmatch(v.strip()):
             return v.strip().lower()
     return None
+
 
 def _emit_diagnostics(data: dict, declared: str,
                       computed_a: str, computed_b: Optional[str],
@@ -217,8 +236,10 @@ def _emit_diagnostics(data: dict, declared: str,
         f"W={WORKLOAD} · C={COHERENCE}"
     )
 
+
 SEALED_CONCRETE_FROM = 9286
 _HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
 
 def _pending_fields(obj: Any, path: str = "") -> List[str]:
     found: List[str] = []
@@ -232,6 +253,7 @@ def _pending_fields(obj: Any, path: str = "") -> List[str]:
         found.append(path)
     return found
 
+
 def sealed_concrete_violations(data: dict, n: Any = None) -> List[str]:
     idx = n if n is not None else resolve_entry_index(data)
     if str(data.get("status", "")).upper() != "SEALED":
@@ -244,6 +266,7 @@ def sealed_concrete_violations(data: dict, n: Any = None) -> List[str]:
         problems.append(f"prev_hash not 64-hex: {prev!r}")
     problems += [f"unresolved field: {f}" for f in _pending_fields(data)]
     return problems
+
 
 def verify(path: Path, mode: str) -> bool:
     if not path.exists():
@@ -318,7 +341,9 @@ def verify(path: Path, mode: str) -> bool:
     )
     return True
 
+
 LOAD_ERRORS: List[str] = []
+
 
 def check_required_fields(entries: List[Entry]) -> int:
     bad = 0
@@ -328,6 +353,7 @@ def check_required_fields(entries: List[Entry]) -> int:
             print(f"::error file={e.path}::entry {e.index} missing fields: {missing}")
             bad += 1
     return bad
+
 
 def seal_field_matches(data: Dict[str, Any], computed: str) -> bool:
     if not computed:
@@ -348,11 +374,13 @@ def seal_field_matches(data: Dict[str, Any], computed: str) -> bool:
         return True
     return False
 
+
 def entry_declared_digest(data: Dict[str, Any]) -> Optional[str]:
     s = data.get("seal_sha3_256")
     if isinstance(s, str) and HASH_RE.fullmatch(s.strip()):
         return s.strip().lower()
     return declared_hex(data)
+
 
 def check_seals(entries: List[Entry], strict: bool = False) -> int:
     bad = 0
@@ -361,11 +389,11 @@ def check_seals(entries: List[Entry], strict: bool = False) -> int:
         computed_b = event_hash(e.data, e.n)
         ok_a = seal_field_matches(e.data, computed_a)
         ok_b = computed_b is not None and seal_field_matches(e.data, computed_b)
-        # Regime S (explicit seal_sha3_256 preimage) via the shared core, so this
-        # verifier agrees with verify_ledger_seals.py on those entries.
-        ok_s = (isinstance(e.data.get("seal_sha3_256"), str)
-                and ledger_seal.verify_entry(e.data, e.n)["status"] == ledger_seal.VERIFIED
-                and "S" in ledger_seal.verify_entry(e.data, e.n)["regimes"])
+        ok_s = (
+            isinstance(e.data.get("seal_sha3_256"), str)
+            and ledger_seal.verify_entry(e.data, e.n)["status"] == ledger_seal.VERIFIED
+            and "S" in ledger_seal.verify_entry(e.data, e.n)["regimes"]
+        )
         ok = ok_a or ok_b or ok_s
         e.seal_computed = computed_b if ok_b else computed_a
         e.seal_ok = ok
@@ -384,6 +412,7 @@ def check_seals(entries: List[Entry], strict: bool = False) -> int:
                 print(f"        seal_sha3_256:   {e.data.get('seal_sha3_256')}")
     return bad
 
+
 def _weld_anchor(root: str, prev_index: str) -> Optional[str]:
     for ext in (".yaml", ".yml"):
         p = os.path.join(root, "ledger", prev_index + ext)
@@ -399,6 +428,7 @@ def _weld_anchor(root: str, prev_index: str) -> Optional[str]:
                 if n is not None and _index_str(n) == prev_index:
                     return entry_declared_digest(d)
     return None
+
 
 def check_chains(entries: List[Entry], weld_root: Optional[str] = None) -> int:
     by_series: Dict[str, List[Entry]] = {}
@@ -459,6 +489,7 @@ def check_chains(entries: List[Entry], weld_root: Optional[str] = None) -> int:
 
     return bad
 
+
 def _is_verified_mirror(root: str, e: "Entry", flat_path: str) -> bool:
     m = e.data.get("mirrors")
     if not isinstance(m, dict) or e.data.get("supersedes", "none") != "none":
@@ -471,6 +502,7 @@ def _is_verified_mirror(root: str, e: "Entry", flat_path: str) -> bool:
     except OSError:
         return False
     return hashlib.new(HASH_ALGO, raw).hexdigest() == want
+
 
 def check_cross_root_duplicates(root: str) -> int:
     a = load_entries(os.path.join(root, "ledger"))
@@ -489,6 +521,68 @@ def check_cross_root_duplicates(root: str) -> int:
     print(f"── cross-root: ledger/={len(a)} ledger.v2/={len(b)} duplicates={bad}")
     return bad
 
+
+# ── pbc_obc hook (read-only) ────────────────────────────────────────────────
+
+EXPECTED_PBC_OBC_MODULES = {"pbc", "obc", "beta", "u_flip", "metric", "tower"}
+
+
+def verify_pbc_obc(with_chi: bool = False, with_digest: bool = False) -> Tuple[bool, str]:
+    """Run pbc_obc discovery + run_all_verifications() (read-only).
+
+    Does not mutate pbc_obc/ or __init__.py; 7-file contract unchanged.
+    Requires numpy (and mpmath if with_chi) to be installed by caller.
+    """
+    try:
+        from pbc_obc import discover, run_all_verifications  # type: ignore
+    except Exception as exc:
+        return False, f"import failed: {type(exc).__name__}: {exc}"
+
+    try:
+        info = discover()
+        results = run_all_verifications()
+    except Exception as exc:
+        return False, f"invocation failed: {type(exc).__name__}: {exc}"
+
+    got = set(info.get("modules", {}).keys())
+    modules_ok = got == EXPECTED_PBC_OBC_MODULES
+    failed = [k for k, v in results.items() if not v.get("pass")]
+    overall = modules_ok and not failed
+
+    detail_parts = [
+        f"modules={sorted(got)}",
+        f"failed={failed or 'none'}",
+        f"overall={overall}",
+    ]
+
+    if with_chi:
+        try:
+            from pbc_obc.chi_tunneling import ChiTunnelingGate  # type: ignore
+            g = ChiTunnelingGate()
+            chi_ok, chi_msg = g.verify_chi()
+            detail_parts.append(f"chi_gate={g.gate_id} chi_ok={chi_ok}")
+            if not chi_ok:
+                overall = False
+        except Exception as exc:
+            detail_parts.append(f"chi_tunneling failed: {type(exc).__name__}: {exc}")
+            overall = False
+
+    if with_digest:
+        pbc_dir = _REPO_ROOT / "pbc_obc"
+        if pbc_dir.is_dir():
+            digests = {
+                p.name: hashlib.new(HASH_ALGO, p.read_bytes()).hexdigest()
+                for p in sorted(pbc_dir.glob("*.py"))
+            }
+            print("   pbc_obc digests:")
+            for name, dig in digests.items():
+                print(f"     {name}: {dig[:16]}...")
+        else:
+            detail_parts.append("pbc_obc dir not found for digest")
+
+    return overall, "; ".join(detail_parts)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Verify ledger seals and chains.")
     ap.add_argument("files", nargs="*", help="YAML files to verify")
@@ -505,6 +599,14 @@ def main() -> int:
                     help="accepted for workflow compatibility; no reward check exists")
     ap.add_argument("--mode", choices=["soft", "hard", "emit"], default="soft",
                     help="explicit mode; overrides --hard/--soft/--emit (default: soft)")
+    ap.add_argument("--pbc-obc", action="store_true",
+                    help="run pbc_obc discovery + run_all_verifications() (read-only)")
+    ap.add_argument("--require-pbc-obc", action="store_true",
+                    help="make pbc_obc verification mandatory (hard fail if unavailable/failing)")
+    ap.add_argument("--pbc-obc-chi", action="store_true",
+                    help="also verify pbc_obc.chi_tunneling gate 7100 (requires mpmath)")
+    ap.add_argument("--pbc-obc-digest", action="store_true",
+                    help="print SHA3-256 of pbc_obc/*.py files")
     args = ap.parse_args()
 
     missing = [f for f in args.files if not os.path.isfile(f)]
@@ -513,13 +615,21 @@ def main() -> int:
             print(f"::error::missing path: {f}")
         return 2
 
-    ap_mode = getattr(args, "mode", None)
-    mode = ap_mode or ("emit" if args.emit else ("hard" if args.hard else "soft"))
+    mode = args.mode if args.mode else ("emit" if args.emit else ("hard" if args.hard else "soft"))
+
+    # pbc_obc audit can run in any mode (file or tree); it is additive.
+    pbc_ok: Optional[bool] = None
+    pbc_msg = ""
+    if args.pbc_obc or args.require_pbc_obc:
+        pbc_ok, pbc_msg = verify_pbc_obc(with_chi=args.pbc_obc_chi, with_digest=args.pbc_obc_digest)
+        print(f"pbc_obc: {'PASS' if pbc_ok else 'FAIL'} — {pbc_msg}")
 
     if args.files:
         ok = True
         for f in args.files:
             ok = verify(Path(f), mode) and ok
+        if args.require_pbc_obc and pbc_ok is False:
+            ok = False
         return 0 if ok else 1
 
     ledger_dir = os.path.join(args.root, args.ledger_dir)
@@ -532,8 +642,11 @@ def main() -> int:
     bad += check_seals(entries, strict=strict)
     bad += check_chains(entries, weld_root=args.root if is_v2 else None)
     bad += check_cross_root_duplicates(args.root)
+    if args.require_pbc_obc and pbc_ok is False:
+        bad += 1
     print(f"bad: {bad}")
     return 0 if bad == 0 else (1 if strict else 0)
+
 
 if __name__ == "__main__":
     raise SystemExit(main())
