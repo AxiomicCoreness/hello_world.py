@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS 🌀 ∀ <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: LicenseRef-Clarke-Yoursa-Tee
 # LICENSES/LicenseRef-Clarke-Yoursa-Tee.txt must accompany this file.
+# timestamp-iso8601: 2026-12-22T22:59:00Z
+# Zenodo DOI: 10.5281/zenodo.23378305
 """Hash-chained envelope with immutable timestamped artifacts and atomic symlink pointer.
 
 Two key modes:

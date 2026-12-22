@@ -1,0 +1,53 @@
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS
+# SPDX-License-Identifier: MIT
+name: SPDX header batch
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "Write headers (true) or dry-run only (false)"
+        required: true
+        default: "false"
+        type: choice
+        options:
+          - "false"
+          - "true"
+
+permissions:
+  contents: write
+
+jobs:
+  normalize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Run normalize_spdx_headers.py
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          if [ "${{ inputs.apply }}" = "true" ]; then
+            python3 tools/normalize_spdx_headers.py --root . --apply --stamp "$STAMP"
+          else
+            python3 tools/normalize_spdx_headers.py --root . --stamp "$STAMP"
+          fi
+
+      - name: Commit if apply
+        if: ${{ inputs.apply == 'true' }}
+        run: |
+          set -euo pipefail
+          git config user.name "spdx-header-batch"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No header changes to commit"
+            exit 0
+          fi
+          git commit -m "chore(spdx): normalize headers via batch job ($STAMP)"
+          git push origin HEAD
