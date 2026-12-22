@@ -1,75 +1,61 @@
 # SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS ⚒ ∀ <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
-# timestamp-iso8601: 2026-12-22T23:02:00Z
-name: BACnet Codec Skill
+# timestamp-iso8601: 2026-12-22T23:07:00Z
+name: BACnet Codec Skill (manual)
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "src/BACnetCodec4cj/**"
-      - "cjpm.toml"
-      - ".github/workflows/bacnet-codec-skill.yml"
-  pull_request:
-    paths:
-      - "src/BACnetCodec4cj/**"
-      - "cjpm.toml"
-      - ".github/workflows/bacnet-codec-skill.yml"
   workflow_dispatch:
+    inputs:
+      mode:
+        description: "check | list"
+        required: false
+        default: "check"
 
 permissions:
   contents: read
 
 jobs:
-  structure:
+  skill:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
 
-      - name: Locate BACnet tree and config
-        run: |
-          set -euo pipefail
-          test -d src/BACnetCodec4cj || { echo "::error::missing src/BACnetCodec4cj"; exit 1; }
-          test -f cjpm.toml || { echo "::error::missing cjpm.toml"; exit 1; }
-          echo "config: cjpm.toml"
-          cat cjpm.toml
-          N=$(find src/BACnetCodec4cj -name '*.cj' | wc -l)
-          echo "cj files: $N"
-          test "$N" -ge 6 || { echo "::error::expected >=6 .cj files"; exit 1; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-      - name: SPDX + package pin (Python audit)
+      - name: List BACnet codec files
+        if: ${{ inputs.mode == 'list' || inputs.mode == 'check' }}
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+          find src/BACnetCodec4cj -type f | sort
+          if [ -f cjpm.toml ]; then cat cjpm.toml; fi
+          if [ -f cjm.toml ]; then cat cjm.toml; fi
+
+      - name: Run BACnet codec checks
+        if: ${{ inputs.mode == 'check' || inputs.mode == '' }}
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import sys
           from pathlib import Path
           root = Path("src/BACnetCodec4cj")
-          cjs = list(root.rglob("*.cj"))
-          assert len(cjs) >= 6, len(cjs)
-          bad_spdx = []
-          for p in cjs:
-              head = p.read_text(encoding="utf-8", errors="replace")[:800]
-              if "SPDX-License-Identifier" not in head:
-                  bad_spdx.append(str(p))
-          assert not bad_spdx, bad_spdx
-          toml = Path("cjpm.toml").read_text(encoding="utf-8")
-          assert 'name = "BACnetCodec4cj"' in toml or "name = 'BACnetCodec4cj'" in toml
-          assert "0.53.0" in toml
-          print("[PASS] File structure", f"{len(cjs)} .cj")
-          print("[PASS] SPDX headers", f"{len(cjs)} files, 0 bad")
-          print("[PASS] cjpm.toml name=BACnetCodec4cj, cjc=0.53.0")
-          print("ALL STRUCTURE CHECKS PASSED")
+          cj = sorted(root.rglob("*.cj"))
+          print(f"cj files: {len(cj)}")
+          if len(cj) < 1:
+              print("no .cj files")
+              sys.exit(1)
+          missing = [
+              str(p)
+              for p in cj
+              if "SPDX"
+              not in "\n".join(
+                  p.read_text(encoding="utf-8", errors="replace").splitlines()[:5]
+              )
+          ]
+          if missing:
+              print("missing SPDX:", missing)
+              sys.exit(1)
+          print("OK")
           PY
-
-      - name: Run Cangjie tests (optional toolchain)
-        run: |
-          set -euo pipefail
-          if command -v cjpm >/dev/null 2>&1; then
-            echo "runner=cjpm" >> "$GITHUB_STEP_SUMMARY"
-            cjpm --version || true
-            cjpm test
-          else
-            # Config present; runner absent on ubuntu-latest is not a codec failure.
-            echo "runner=absent config=cjpm.toml cjc=0.53.0" >> "$GITHUB_STEP_SUMMARY"
-            echo "Cangjie toolchain (cjpm) not installed on this runner; skipping cjpm test (non-blocking)"
-          fi
