@@ -1,6 +1,9 @@
-# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS 🜁 ∀ <mrteanotcoffee@gmail.com>
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS ⚒ ∀ <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
-# timestamp-iso8601: 2026-12-20T00:00:00Z
+# timestamp-iso8601: 2026-12-22T23:02:00Z
+#
+# Ledger-only gate. BACnet lives in bacnet-codec-skill.yml (not this workflow).
+# Do not fold Cangjie/cjpm into Unison — that produced a permanent red/misnamed slot.
 name: Ledger Unison
 
 on:
