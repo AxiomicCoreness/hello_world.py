@@ -3,7 +3,33 @@
 ![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.23378305.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 
-Developed by Clarke Yoursa Tee, AxiomicCoreness is a public MIT-licensed sovereign computational engine for φ-harmonic ledger verification. It features a Dual ASGI control plane (FastAPI + Pydantic), a Java 17 simulation sidecar, and runtime verification gates that enforce the dark-state invariant λ₂ = 1.
+Developed by Clarke Yoursa Tee, AxiomicCoreness is a public MIT-licensed sovereign computational engine for φ-harmonic ledger verification. It features a Dual ASGI control plane (FastAPI + Pydantic), a Java 17 simulation sidecar, and runtime verification gates that enforce the dark-state invariant λ₂ = 1.TRACK_RULES = [
+    ("Track C — Ledger (append-only, frozen)",
+     lambda p: p.startswith(("ledger/", "ledger.v2/")) or p in {"ledger_index.jsonl", "ledger.chain.jsonl"}),
+    ("Track A-1 — Exact algebra (SymPy / Lean)",
+     lambda p: p.startswith(("docs/math_origin", "docs/aklt_pi2", "docs/aklt_research_notes",
+                             "docs/aklt_qiskit_assembly", "docs/universal_constant_network",
+                             "docs/combined_workflow", "docs/track_a_mathematical_locks",
+                             "beacons/", "docs/temporal/"))
+               or p in {"track_a_sympy_verify.py", "track_a_v12_v15_dfs_revival.sha3.json",
+                        "lakefile.lean", "aklt_invariants.py"}),
+    ("Track A-2 — Symbolic / forge records",
+     lambda p: p.startswith(("docs/i_ching_number_map", "docs/selene_atlas_transformation",
+                             "docs/galactic_cluster_symbolic"))
+               or p == "fact_check_i_ching_number_map.py"),
+    ("Track B — Runtime / scripts / tests",
+     lambda p: p.startswith(("scripts/", "tools/", "tests/", "multibody_simulator/"))
+               or p in {"l1_coherence_four_track.py", "sovereign_engine.py", "port380_mcp.py",
+                        "verify_repo.py", "sovereign_spool.py", "uprho_envelope.py"}),
+    ("CI / workflows", lambda p: p.startswith(".github/")),
+    ("Java sidecar / build",
+     lambda p: p.startswith(("src/main/java/", "src/test/java/"))
+               or p in {"pom.xml", "scripts/build.sh", "scripts/run-simulation.sh"}),
+    ("Docs / provenance / packaging",
+     lambda p: p.startswith(("docs/", ".reuse/", "LICENSES/"))
+               or p in {"LICENSE", "CITATION.cff", ".zenodo.json", "SHA256SUMS",
+                        "requirements.txt", ".gitattributes", ".gitignore", "README.md"}),
+]
 
 **Keywords:** sovereign-engine, fastapi, pydantic, asgi, fastmcp, ledger-verification, zenodo-archive, reproducible-research, python, mit-license
 
