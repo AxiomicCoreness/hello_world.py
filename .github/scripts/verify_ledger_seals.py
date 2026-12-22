@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS 🜁 ∀ <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
+# timestamp-iso8601: 2026-12-20T00:00:00Z
 """Verify ledger seal digests — seal_sha3_256 convention (scoped revision).
 
 Revision note (scope fix): the earlier revision scanned every *.yaml under the
@@ -45,6 +46,12 @@ pipeline (round-constant LFSR reseeded per round; repaired at entry
 pre-repair band is a recorded WARN (ANNEX_V_PRE_REPAIR_BAND), never a
 hard gate failure and never silently passed. Mismatches at or above
 REVERIFY_BAND_START remain hard failures.
+
+Revision note (pbc_obc hook): --require-pbc-obc (or --pbc-obc) runs the
+pbc_obc discovery endpoint and run_all_verifications() as an additive
+check. pbc_obc is read-only here: the verifier never writes to pbc_obc/,
+never mutates __init__.py, and never alters the 7-file contract. Legacy
+ledger-only invocations are unaffected unless the flag is passed.
 """
 
 from __future__ import annotations
@@ -63,11 +70,10 @@ except ImportError:
     print("ERROR: PyYAML is required. Install with: pip install pyyaml", file=sys.stderr)
     sys.exit(2)
 
-
-import sys as _sys
-from pathlib import Path as _Path
-_sys.path.insert(0, str(_Path(__file__).resolve().parents[2] / "tools"))
-import ledger_seal  # shared seal core (tools/ledger_seal.py)
+# Shared seal core (tools/ledger_seal.py); resolve relative to the repo root.
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(_REPO_ROOT / "tools"))
+import ledger_seal  # noqa: E402
 
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 SEAL_TAIL = re.compile(r"·\s*([0-9a-f]{64})\s*$")
@@ -246,6 +252,33 @@ def check_chain(docs: Dict[str, Dict[str, Any]]) -> List[str]:
     return bad
 
 
+def verify_pbc_obc() -> Tuple[bool, str]:
+    """Run pbc_obc discovery + run_all_verifications() (read-only).
+
+    Returns (ok, detail). Does not mutate pbc_obc/ or __init__.py; does not
+    change the 7-file contract. pbc_obc's numpy/mpmath deps must be installed
+    by the caller; if unavailable, report the import error (ok=False).
+    """
+    try:
+        from pbc_obc import discover, run_all_verifications  # type: ignore
+    except Exception as exc:
+        return False, f"pbc_obc import failed: {type(exc).__name__}: {exc}"
+
+    try:
+        info = discover()
+        results = run_all_verifications()
+    except Exception as exc:
+        return False, f"pbc_obc invocation failed: {type(exc).__name__}: {exc}"
+
+    expected = {"pbc", "obc", "beta", "u_flip", "metric", "tower"}
+    got = set(info.get("modules", {}).keys())
+    modules_ok = got == expected
+    failed = [k for k, v in results.items() if not v.get("pass")]
+    overall_ok = modules_ok and not failed
+    detail = f"modules={sorted(got)} failed={failed or 'none'} overall={overall_ok}"
+    return overall_ok, detail
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Verify ledger seal digests (seal_sha3_256 convention).")
     ap.add_argument("root", help="repository root or ledger directory")
@@ -254,6 +287,16 @@ def main(argv: Optional[List[str]] = None) -> int:
         action="append",
         default=[],
         help="ledger entry index that must be present (e.g. --require 8958)",
+    )
+    ap.add_argument(
+        "--pbc-obc",
+        action="store_true",
+        help="Also run pbc_obc discovery + run_all_verifications() (read-only)",
+    )
+    ap.add_argument(
+        "--require-pbc-obc",
+        action="store_true",
+        help="Make pbc_obc verification mandatory (fails if unavailable or any module fails)",
     )
     args = ap.parse_args(argv)
 
@@ -297,6 +340,14 @@ def main(argv: Optional[List[str]] = None) -> int:
             missing_required.append(req)
             bad.append(f"required entry missing: ledger/{req}.yaml")
 
+    pbc_ok: Optional[bool] = None
+    pbc_msg = ""
+    if args.pbc_obc or args.require_pbc_obc:
+        pbc_ok, pbc_msg = verify_pbc_obc()
+        print(f"  {'OK  ' if pbc_ok else 'FAIL'} pbc_obc: {pbc_msg}")
+        if args.require_pbc_obc and not pbc_ok:
+            bad.append(f"pbc_obc verification failed: {pbc_msg}")
+
     print()
     print(f"ledger entries scanned : {len(entries)}")
     print(f"verified OK            : {ok_count}")
@@ -304,6 +355,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     print(f"mismatches / missing   : {len(bad)}")
     if args.require:
         print(f"required present       : {len(args.require) - len(missing_required)}/{len(args.require)}")
+    if pbc_ok is not None:
+        print(f"pbc_obc                : {'PASS' if pbc_ok else 'FAIL'}")
     if missing_required:
         print()
         print(f"MISSING required entries: {', '.join(missing_required)}", file=sys.stderr)
