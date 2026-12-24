@@ -22,7 +22,7 @@ Constants
   PHI_INV = phi^{-1} = phi - 1
 
 Windows link recovery if this path is a text stub:
-  mklink tools\pbc_obc\unitary_scaling_square.py <target>
+  mklink tools/pbc_obc/unitary_scaling_square.py <target>
   ln -s <target> tools/pbc_obc/unitary_scaling_square.py
 """
 from __future__ import annotations
