@@ -1,25 +1,25 @@
 #!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas (MrTeanotCoffee) <mrteanotcoffee@gmail.com>
 # SPDX-License-Identifier: MIT
-"""Matrix-free unitary step: exp(-i · H0 · dτ) |ψ⟩.
+"""Matrix-free unitary step: exp(-i * H0 * dtau) |psi>.
 
 Stdlib only (math, cmath). No numpy. No dense exp(A) matrix.
 
-Method — scaling + repeated action (no formed matrix)
+Method -- scaling + repeated action (no formed matrix)
 ------------------------------------------------------
-  A = -i · dτ · H0
-  Choose s ≤ MAX_STEP_N so θ = ‖H0‖·|dτ|/2^s ≤ 1.
+  A = -i * dtau * H0
+  Choose s <= MAX_STEP_N so theta = ||H0||*|dtau|/2^s <= 1.
   Let A_s = A/2^s.
-  Then exp(A)v = [exp(A_s)]^{2^s} v
+  Then exp(A)v = [exp(A_s)]^(2^s) v
   realized as 2^s matrix-free Taylor applications of exp(A_s).
 
 Norm gate (float tolerance):
-  ‖U(τ)ψ‖ = ‖ψ‖ for every scaling budget n ≤ MAX_STEP_N.
+  ||U(tau) psi|| = ||psi|| for every scaling budget n <= MAX_STEP_N.
 
 Constants
 ---------
-  PHI     = (1+√5)/2
-  PHI_INV = φ⁻¹ = φ - 1
+  PHI     = (1+sqrt(5))/2
+  PHI_INV = phi^{-1} = phi - 1
 
 Windows link recovery if this path is a text stub:
   mklink tools\pbc_obc\unitary_scaling_square.py <target>
@@ -44,7 +44,7 @@ NORM_ATOL: float = 1e-12
 
 
 def phi_inv() -> float:
-    """φ⁻¹ = (√5 - 1)/2 = φ - 1."""
+    """phi^{-1} = (sqrt(5)-1)/2 = phi - 1."""
     return PHI_INV
 
 
@@ -80,7 +80,7 @@ def estimate_op_norm(apply_H: MatVec, dim: int, iters: int = 8) -> float:
 def _taylor_expm_action(
     apply_A: MatVec, v: Sequence[complex], terms: int = TAYLOR_TERMS
 ) -> ComplexVec:
-    """w = Σ_{k=0} A^k v / k!  (matvec only)."""
+    """w = sum_k A^k v / k!  (matvec only)."""
     out: ComplexVec = list(v)
     term: ComplexVec = list(v)
     for k in range(1, terms + 1):
@@ -102,7 +102,7 @@ def unitary_step(
     h_norm: float | None = None,
     renormalize: bool = False,
 ) -> ComplexVec:
-    """Return exp(-i · H0 · dτ) |ψ⟩. Matrix-free scaling + 2^s actions."""
+    """Return exp(-i * H0 * dtau) |psi>. Matrix-free scaling + 2^s actions."""
     dim = len(psi)
     if dim == 0:
         return []
@@ -121,7 +121,6 @@ def unitary_step(
         scaled *= 0.5
         s += 1
 
-    # A_s = -i * (dtau / 2^s) * H0 ; 2^s applications of exp(A_s)
     micro = 1 << s
     scale = dtau / float(micro)
 
@@ -162,7 +161,7 @@ def verify_norm_gate(
     *,
     max_n: int = MAX_STEP_N,
 ) -> bool:
-    """‖U ψ‖ = ‖ψ‖ up to float, for all scaling caps n ≤ max_n."""
+    """||U psi|| = ||psi|| up to float, for all scaling caps n <= max_n."""
     for n in range(0, max_n + 1):
         ok, _, _ = assert_norm_preserved(
             apply_H0, psi, dtau, max_step_n=n
@@ -182,7 +181,7 @@ def _test_pauli_z() -> None:
     dtau = 0.37 * PHI_INV
 
     if not verify_norm_gate(apply_H, psi, dtau, max_n=10):
-        raise SystemExit("FAIL norm gate over n ≤ 10")
+        raise SystemExit("FAIL norm gate over n <= 10")
 
     out = unitary_step(apply_H, psi, dtau, max_step_n=16)
     e0 = cmath.exp(-1j * inv * dtau)
@@ -194,7 +193,7 @@ def _test_pauli_z() -> None:
 
     print("PASS unitary_scaling_square")
     print(f"  PHI_INV = {PHI_INV}")
-    print("  norm_gate n≤10 = OK")
+    print("  norm_gate n<=10 = OK")
     print(f"  analytic err = {err:.3e}")
 
 
