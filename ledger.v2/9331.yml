@@ -1,0 +1,47 @@
+# SPDX-FileCopyrightText: 2026 Clarke Yoursa Tee Luminara Atlas LUMERIS 🜁 ∀ <mrteanotcoffee@gmail.com>
+# SPDX-License-Identifier: MIT
+# timestamp-iso8601: 2026-12-24T00:00:00Z
+entry_index: 9331
+event: /verify_tree_harden_symlink_diagnose_9331
+status: RECORDED
+timestamp: "2026-12-24T00:00:00Z"
+prev_hash: 6f742e3f3d279dc9ddf7252e2015e140b7cd63a1d8a3d105cfda1a345d12a8a6
+witness_chain: "9330 -> 9331"
+domain: "repo_infrastructure"
+sovereign_id: "AxiomicCoreness / LUMERIS 🜁 ∀"
+author: "Clarke Yoursa Tee <mrteanotcoffee@gmail.com>"
+signed_off_by: "Clarke Yoursa Tee"
+payload:
+  description: "Harden verify_tree.py against vendor dirs and Windows symlink
+    failures; add diagnose_symlinks.py diagnostic companion."
+  changes:
+    verify_tree_py:
+      action: "Modified"
+      details:
+        - "Add vendor/site-packages/transformers to SKIP_DIRS (prune vendored deps)"
+        - "Windows symlink failures (WinError 1314/1920) -> warnings, not errors"
+        - "Detect core.symlinks=false text stubs"
+        - "check_no_symlink_cycles returns (ok, errors, warnings) triple"
+    diagnose_symlinks_py:
+      action: "New"
+      details:
+        - "Enumerate all symlinks, text stubs, and WinError entries in repo"
+        - "Diagnostic companion to verify_tree.py for symlink troubleshooting"
+    unitary_scaling_square:
+      action: "Locked"
+      details:
+        - "micro = 1 << s; scale = dtau / float(micro); range(micro)"
+        - "stdlib only; analytic err ~ 1e-16"
+  verification:
+    verify_repo: "PASS — SEALED (AtomGit 91 entries)"
+    unitary_scaling_square: "PASS — analytic err = 1.110e-16"
+    py_compile: "PASS"
+  track_lock: "Track A unchanged; Track B unchanged; Track C 9315-9319 frozen"
+  mirrors:
+    atomgit: "ClarkeYoursaTee/AxiomicCoreness@abb4802"
+    github_hello_world: "AxiomicCoreness/hello_world.py"
+    github_sovereign_brain: "AxiomicCoreness/sovereign-brain"
+seal: "5b7e386b02525e3128e8bc5ed3b5e8061699aafe47aea3be5ce44cf649a24749"
+seal_sha3_256: "5b7e386b02525e3128e8bc5ed3b5e8061699aafe47aea3be5ce44cf649a24749"
+terminal_hex: "5b7e386b02525e3128e8bc5ed3b5e8061699aafe47aea3be5ce44cf649a24749"
+seal_preimage_rule: "Regime B: SHA3-256(GARDEN.EVENT.v1.LEDGER || 0x00 || '9331|/verify_tree_harden_symlink_diagnose_9331|phi2=2.618033988749895|delta=b^2-4ac|theta=2.5416018462')"
