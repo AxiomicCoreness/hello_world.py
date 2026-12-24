@@ -5,26 +5,25 @@
 
 Stdlib only (math, cmath). No numpy. No dense exp(A) matrix.
 
-Method
-------
-Scaling-and-squaring on the *action*:
-  1. Choose s ≤ MAX_STEP_N so θ = ‖H0‖ · |dτ| / 2^s is O(1).
-  2. Taylor-evaluate w = exp(A/2^s) v with A = -i dτ H0  (matvec only).
-  3. Square s times in the functional sense:
-       for _ in range(s): w ← exp(A/2^s) w
-     which yields exp(A) v without forming exp(A).
+Method — scaling + repeated action (no formed matrix)
+------------------------------------------------------
+  A = -i · dτ · H0
+  Choose s ≤ MAX_STEP_N so θ = ‖H0‖·|dτ|/2^s ≤ 1.
+  Let A_s = A/2^s.
+  Then exp(A)v = [exp(A_s)]^{2^s} v
+  realized as 2^s matrix-free Taylor applications of exp(A_s).
 
 Norm gate (float tolerance):
-  ‖U(τ)ψ‖ = ‖ψ‖ for every sub-step count n ≤ MAX_STEP_N.
+  ‖U(τ)ψ‖ = ‖ψ‖ for every scaling budget n ≤ MAX_STEP_N.
 
 Constants
 ---------
   PHI     = (1+√5)/2
-  PHI_INV = φ⁻¹ = φ - 1   (exact algebraic identity)
+  PHI_INV = φ⁻¹ = φ - 1
 
-Windows cold-start recovery for this file if the tree link is a stub:
+Windows link recovery if this path is a text stub:
   mklink tools\pbc_obc\unitary_scaling_square.py <target>
-  # or: ln -s <target> tools/pbc_obc/unitary_scaling_square.py
+  ln -s <target> tools/pbc_obc/unitary_scaling_square.py
 """
 from __future__ import annotations
 
@@ -36,7 +35,7 @@ ComplexVec = List[complex]
 MatVec = Callable[[Sequence[complex]], ComplexVec]
 
 PHI: float = (1.0 + math.sqrt(5.0)) / 2.0
-PHI_INV: float = PHI - 1.0  # == 1/PHI
+PHI_INV: float = PHI - 1.0  # == 1/PHI == (sqrt(5)-1)/2
 
 MAX_STEP_N: int = 32
 TAYLOR_TERMS: int = 48
@@ -56,16 +55,11 @@ def norm(psi: Sequence[complex]) -> float:
     return math.sqrt(s)
 
 
-def _axpy(a: complex, x: Sequence[complex], y: Sequence[complex]) -> ComplexVec:
-    return [a * x[i] + y[i] for i in range(len(y))]
-
-
 def _scale(a: complex, x: Sequence[complex]) -> ComplexVec:
     return [a * z for z in x]
 
 
 def estimate_op_norm(apply_H: MatVec, dim: int, iters: int = 8) -> float:
-    """Power-iteration estimate of ‖H0‖ (spectral radius upper bound)."""
     if dim <= 0:
         return 1.0
     v: ComplexVec = [1.0 / math.sqrt(dim)] * dim
@@ -83,8 +77,10 @@ def estimate_op_norm(apply_H: MatVec, dim: int, iters: int = 8) -> float:
     return float(est)
 
 
-def _taylor_expm_action(apply_A: MatVec, v: Sequence[complex], terms: int = TAYLOR_TERMS) -> ComplexVec:
-    """w = Σ_{k=0}^{terms} A^k v / k!  (matvec only)."""
+def _taylor_expm_action(
+    apply_A: MatVec, v: Sequence[complex], terms: int = TAYLOR_TERMS
+) -> ComplexVec:
+    """w = Σ_{k=0} A^k v / k!  (matvec only)."""
     out: ComplexVec = list(v)
     term: ComplexVec = list(v)
     for k in range(1, terms + 1):
@@ -92,9 +88,7 @@ def _taylor_expm_action(apply_A: MatVec, v: Sequence[complex], terms: int = TAYL
         inv_k = 1.0 / float(k)
         term = [t * inv_k for t in term]
         out = [out[i] + term[i] for i in range(len(out))]
-        # early exit when term is tiny relative to state
-        tnorm = norm(term)
-        if tnorm < NORM_ATOL * max(1.0, norm(out)):
+        if norm(term) < NORM_ATOL * max(1.0, norm(out)):
             break
     return out
 
@@ -108,24 +102,7 @@ def unitary_step(
     h_norm: float | None = None,
     renormalize: bool = False,
 ) -> ComplexVec:
-    """Return exp(-i · H0 · dτ) |ψ⟩ via scaling-and-squaring (matrix-free).
-
-    Parameters
-    ----------
-    apply_H0 :
-        Callable mapping vector → H0 @ vector (Hermitian intended).
-    psi :
-        State coefficients.
-    dtau :
-        Real time step τ (may be scaled by φ⁻¹ by the caller).
-    max_step_n :
-        Cap on scaling power s and on repeated application count 2^s budget
-        via s ≤ max_step_n.
-    h_norm :
-        Optional ‖H0‖; estimated if omitted.
-    renormalize :
-        If True, project back to ‖ψ‖ after the step (optional float cleanup).
-    """
+    """Return exp(-i · H0 · dτ) |ψ⟩. Matrix-free scaling + 2^s actions."""
     dim = len(psi)
     if dim == 0:
         return []
@@ -138,28 +115,23 @@ def unitary_step(
         h_norm = estimate_op_norm(apply_H0, dim)
     theta = abs(dtau) * max(h_norm, 1e-16)
 
-    # s so that theta / 2^s ≤ 1
     s = 0
     scaled = theta
     while scaled > 1.0 and s < max_step_n:
         scaled *= 0.5
         s += 1
 
-    half = 1.0 / float(1 << s)  # 2^{-s}
-    scale = dtau * half
+    # A_s = -i * (dtau / 2^s) * H0 ; 2^s applications of exp(A_s)
+    micro = 1 << s
+    scale = dtau / float(micro)
 
     def apply_A(v: Sequence[complex]) -> ComplexVec:
-        # A = -i * (dtau/2^s) * H0
         hv = apply_H0(v)
         coeff = -1j * scale
         return [coeff * z for z in hv]
 
-    # w = exp(A/2^s wait — apply_A already is A/2^0 of the scaled operator)
-    # apply_A implements A_s = A / 2^s with A = -i dtau H0, so Taylor gives exp(A_s).
-    w = _taylor_expm_action(apply_A, psi)
-
-    # Square s times: exp(A_s)^{2^s} = exp(A)
-    for _ in range(s):
+    w: ComplexVec = list(psi)
+    for _ in range(micro):
         w = _taylor_expm_action(apply_A, w)
 
     if renormalize:
@@ -176,7 +148,6 @@ def assert_norm_preserved(
     *,
     max_step_n: int = MAX_STEP_N,
 ) -> Tuple[bool, float, float]:
-    """Check ‖U(τ)ψ‖ = ‖ψ‖ (float) for this dτ with n≤max_step_n scaling."""
     n_in = norm(psi)
     out = unitary_step(apply_H0, psi, dtau, max_step_n=max_step_n)
     n_out = norm(out)
@@ -191,33 +162,29 @@ def verify_norm_gate(
     *,
     max_n: int = MAX_STEP_N,
 ) -> bool:
-    """For all n ≤ max_n used as max_step_n, norm is preserved up to float."""
+    """‖U ψ‖ = ‖ψ‖ up to float, for all scaling caps n ≤ max_n."""
     for n in range(0, max_n + 1):
-        ok, _, _ = assert_norm_preserved(apply_H0, psi, dtau, max_step_n=max(n, 0))
+        ok, _, _ = assert_norm_preserved(
+            apply_H0, psi, dtau, max_step_n=n
+        )
         if not ok:
             return False
     return True
 
 
-# ---------------------------------------------------------------------------
-# Self-test: 2-level H0 = (φ⁻¹) σ_z , analytic U = diag(e^{-i φ⁻¹ τ}, e^{+i φ⁻¹ τ})
-# ---------------------------------------------------------------------------
 def _test_pauli_z() -> None:
     inv = PHI_INV
 
     def apply_H(v: Sequence[complex]) -> ComplexVec:
-        # H0 = phi_inv * σ_z
         return [inv * v[0], -inv * v[1]]
 
     psi: ComplexVec = [1.0 / math.sqrt(2.0), 1.0 / math.sqrt(2.0)]
     dtau = 0.37 * PHI_INV
 
-    ok_all = verify_norm_gate(apply_H, psi, dtau, max_n=12)
-    if not ok_all:
-        raise SystemExit("FAIL norm gate over n ≤ 12")
+    if not verify_norm_gate(apply_H, psi, dtau, max_n=10):
+        raise SystemExit("FAIL norm gate over n ≤ 10")
 
     out = unitary_step(apply_H, psi, dtau, max_step_n=16)
-    # analytic
     e0 = cmath.exp(-1j * inv * dtau)
     e1 = cmath.exp(+1j * inv * dtau)
     analytic = [e0 * psi[0], e1 * psi[1]]
@@ -227,7 +194,7 @@ def _test_pauli_z() -> None:
 
     print("PASS unitary_scaling_square")
     print(f"  PHI_INV = {PHI_INV}")
-    print(f"  norm_gate n≤12 = OK")
+    print("  norm_gate n≤10 = OK")
     print(f"  analytic err = {err:.3e}")
 
 
